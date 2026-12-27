@@ -229,7 +229,7 @@
       const bosBefore = (a1[0] * 100).toFixed(1);
       const bosDrop = a1[0] > 0 ? (((a1[0] - diff[0]) / a1[0]) * 100).toFixed(1) : "0.0";
       sandboxInsight.innerHTML =
-        `<strong>125M Measured Trace (FineWeb-Edu, Layer ${realTrace.layer_idx} Head ${realTrace.head_idx}):</strong> Converged scalar for this layer is <strong>&lambda; = ${realTrace.learned_lambda.toFixed(4)}</strong> (slider at &lambda; = ${lam.toFixed(2)}). On query <code>"...The pass key word is"</code>, target token <code>"${realTrace.target_word}"</code> (idx 21) stays sharp at <strong>${(sigDiff * 100).toFixed(1)}%</strong> while the <code>&lt;BOS&gt;</code> sink token <code>"The"</code> drops from <strong>${bosBefore}%</strong> to <strong>${bosAfter}%</strong> (${bosDrop}% reduction) and the trailing prompt tokens are canceled into small negative lobes.`;
+        `<strong>125M Measured Trace (FineWeb-Edu, Layer ${realTrace.layer_idx} Head ${realTrace.head_idx}):</strong> Converged scalar for this layer is <strong>&lambda; = ${realTrace.learned_lambda.toFixed(4)}</strong> (slider at &lambda; = ${lam.toFixed(2)}). On query <code>"...The pass key word is"</code>, target token <code>"${realTrace.target_word}"</code> (idx 21) stays sharp at <strong>${(sigDiff * 100).toFixed(1)}%</strong> while the positive <code>&lt;BOS&gt;</code> sink token <code>"The"</code> drops from <strong>${bosBefore}%</strong> to <strong>${bosAfter}%</strong> (${bosDrop}% reduction). <em>Note:</em> background L1 sums absolute magnitudes including negative cancellation lobes, so its L1 metric reads higher than non-negative softmax mass.`;
     } else if (lam < 0.12) {
       sandboxInsight.innerHTML =
         `<strong>Standard Softmax Regime (&lambda; = ${lam.toFixed(2)}):</strong> Differential Attention approximately reduces to standard softmax, leaving <strong>${(noiseDiff * 100).toFixed(1)}%</strong> of probability mass on the <code>&lt;BOS&gt;</code> sink and background tokens. Increase &lambda; to observe common-mode cancellation.`;
@@ -336,7 +336,7 @@
 
       const nearTarget = targets.some((t) => Math.abs(i - t) <= 2 && i !== t);
       const isKeyTick = mode === "real"
-        ? (i === 0 || i === 10 || i === 12 || targets.includes(i) || i === 26 || i === 35 || i === 45 || i === N - 1)
+        ? (i === 0 || i === 6 || i === 12 || targets.includes(i) || i === 27 || i === 35 || i === 45 || i === N - 1)
         : (i === 0 || targets.includes(i) || (!nearTarget && (i % 3 === 0 || i === N - 1)));
       if (isKeyTick) {
         ctx.fillStyle = targets.includes(i) ? "#2e7d5b" : "#4a5568";
