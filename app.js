@@ -2,55 +2,79 @@
    Differential Transformer (ICLR 2025) — Interactive Project Page Logic
    Handles:
      1. Walkthrough video chapter seeking & active highlight
-     2. Interactive Lab 01: Differential Attention Denoising Sandbox (Synthetic + Measured Trace)
-     3. Interactive Lab 02: Layer Depth l & Appendix G Gradient-Flow Alignment Plot
+     2. Interactive Lab 01: Differential Attention Denoising Sandbox
+        (Real 125M FineWeb-Edu "silver" passkey trace + synthetic controls)
+     3. Interactive Lab 02: Layer Depth l & Appendix G Gradient-Flow Plot
      4. Interactive Lab 03: Parameter Match & FlashDiffAttn Kernel Switcher
-     5. Tab groups (Reproduction & Official Benchmarks) + BibTeX Copy
+     5. Tab switching (5 Reproduction Tabs) + BibTeX Copy
    ========================================================================== */
 
 (() => {
   "use strict";
 
-  // Embedded measured attention trace from assets/exp_repro_results.json so file:// opening works without CORS failure
+  // Embedded measured 125M FineWeb-Edu English passkey retrieval trace (diff_full, L9 H2)
+  // so direct file:// opening works identically to HTTP(S) without CORS failure.
   const EMBEDDED_REAL_TRACE = {
-    ctx_len: 37,
-    key_pos: 15,
-    val_pos: 16,
-    layer_idx: 1,
-    head_idx: 0,
-    learned_lambda: 0.7145,
-    layer_lambdas: [0.7145, 0.677, 0.427, 0.3731],
+    tokens: [
+      "The", "coastal", "observ", "atory", "recorded", "calm", "winds", "across",
+      "the", "northern", "harbor", ".", "Important", "note", ":", "the",
+      "hidden", "pass", "key", "word", "is", "silver", ".", "M",
+      "igr", "ating", "birds", "passed", "quietly", "above", "the", "cliff",
+      "before", "dusk", ".", "Question", ":", "What", "is", "the",
+      "hidden", "pass", "key", "word", "?", "Answer", ":", "The",
+      "pass", "key", "word", "is"
+    ],
+    target_indices: [21],
+    target_word: "silver",
+    layer_idx: 9,
+    head_idx: 2,
+    attn_row: [
+      0.043, 0.00616, -0.00048, -0.00054, -0.00548, 0.00203, -0.00073, -0.0033,
+      -0.00048, -0.00012, -0.00007, 0.02266, -0.00807, -0.00663, -0.01689, -0.00273,
+      -0.00237, -0.00144, -0.00078, -0.00153, -0.00192, 0.67497, -0.00965, 0.00287,
+      0.00257, -0.00364, -0.00005, -0.00574, -0.00365, -0.0038, -0.00324, -0.00044,
+      -0.00247, -0.00087, -0.01375, -0.0052, -0.01169, -0.01635, -0.0035, -0.00076,
+      -0.0053, -0.00051, -0.00147, -0.00214, 0.01142, -0.02235, -0.00908, -0.03608,
+      -0.02185, -0.02246, -0.0386, -0.11788
+    ],
+    target_attn_sum: 0.675,
     a1_row: [
-      0.00008, 0.00032, 0.00001, 0.00333, 0.00038, 0.0, 0.00133, 0.00001,
-      0.00007, 0.00003, 0.00508, 0.00027, 0.00002, 0.00024, 0.00001, 0.00215,
-      0.00001, 0.00015, 0.00001, 0.0, 0.00005, 0.00186, 0.01945, 0.00826,
-      0.00002, 0.00016, 0.00062, 0.00226, 0.01205, 0.00347, 0.00033, 0.00024,
-      0.00002, 0.92243, 0.0, 0.013, 0.00229
+      0.11116, 0.00678, 0.00003, 0.00017, 0.00126, 0.00325, 0.00004, 0.00054,
+      0.00002, 0.00002, 0.0, 0.04219, 0.00238, 0.00078, 0.00357, 0.00857,
+      0.00183, 0.00004, 0.00004, 0.00107, 0.01504, 0.68093, 0.00898, 0.00405,
+      0.00657, 0.00089, 0.00022, 0.0007, 0.00047, 0.00029, 0.00008, 0.00002,
+      0.00055, 0.00001, 0.01172, 0.00039, 0.00072, 0.00257, 0.00006, 0.01287,
+      0.00177, 0.00002, 0.00002, 0.00028, 0.03498, 0.00084, 0.00029, 0.00399,
+      0.00028, 0.00001, 0.00023, 0.0264
     ],
     a2_row: [
-      0.00413, 0.00012, 0.00178, 0.0, 0.0, 0.0, 0.00044, 0.02034,
-      0.00007, 0.00014, 0.0, 0.0, 0.03711, 0.00007, 0.00243, 0.0,
-      0.04569, 0.0, 0.0, 0.0004, 0.00412, 0.00024, 0.0, 0.0,
-      0.29857, 0.0, 0.00003, 0.00001, 0.0, 0.0, 0.0, 0.0,
-      0.00655, 0.0, 0.57774, 0.0, 0.0
-    ]
+      0.10479, 0.00095, 0.00078, 0.00109, 0.01038, 0.00187, 0.00119, 0.00591,
+      0.00076, 0.00021, 0.00011, 0.03002, 0.01607, 0.0114, 0.03146, 0.01738,
+      0.00644, 0.00229, 0.00127, 0.004, 0.02608, 0.00916, 0.02865, 0.00181,
+      0.00615, 0.00697, 0.00042, 0.0099, 0.00634, 0.00629, 0.0051, 0.00071,
+      0.00464, 0.00136, 0.03916, 0.0086, 0.01908, 0.0291, 0.00547, 0.02096,
+      0.01087, 0.00082, 0.00229, 0.00373, 0.03621, 0.03565, 0.0144, 0.0616,
+      0.03402, 0.03455, 0.05971, 0.22183
+    ],
+    learned_lambda: 0.6504
   };
 
   let realTrace = EMBEDDED_REAL_TRACE;
 
-  // Try fetching fresh JSON when served over HTTP(S)
-  fetch("assets/exp_repro_results.json")
+  // Attempt live fetch when served via HTTP(S)
+  fetch("assets/exp_125m_results.json")
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
-      if (data && data.sample_trace && data.sample_trace.diff_full) {
-        realTrace = data.sample_trace.diff_full;
+      const tr = data && data.variants && data.variants.diff_full && data.variants.diff_full.needle_retrieval && data.variants.diff_full.needle_retrieval.sample_trace;
+      if (tr && Array.isArray(tr.a1_row) && Array.isArray(tr.a2_row)) {
+        realTrace = tr;
         if (scenarioSelect && scenarioSelect.value === "real") {
           renderSandbox();
         }
       }
     })
     .catch(() => {
-      // Fall back to EMBEDDED_REAL_TRACE when opened via file://
+      // Keep EMBEDDED_REAL_TRACE for offline file:// viewing
     });
 
   /* ==================== 1. Video Chapter Controls ==================== */
@@ -104,17 +128,15 @@
     if (mode === "real") {
       const a1 = realTrace.a1_row;
       const a2 = realTrace.a2_row;
-      let peakIdx = 0;
-      for (let i = 1; i < a1.length; i++) {
-        if (a1[i] > a1[peakIdx]) peakIdx = i;
-      }
-      const labels = a1.map((_, i) => (i === 0 ? "BOS" : i === peakIdx ? `T${i}*` : `T${i}`));
+      const targets = realTrace.target_indices && realTrace.target_indices.length ? realTrace.target_indices : [21];
+      const toks = realTrace.tokens || a1.map((_, i) => `T${i}`);
+      const labels = toks.map((tk, i) => (targets.includes(i) ? `${tk}*` : tk));
       return {
         a1,
         a2,
-        targets: [peakIdx],
+        targets,
         labels,
-        titleTag: "Trained Model Trace (Layer 1, Head 0, learned λ = 0.7145)"
+        isReal: true
       };
     }
 
@@ -149,7 +171,7 @@
       a2: softmax(logits2),
       targets,
       labels,
-      titleTag: mode === "multi" ? "Synthetic Multi-Needle Retrieval (K=2)" : "Synthetic Single-Needle Retrieval"
+      isReal: false
     };
   }
 
@@ -170,9 +192,9 @@
     const noise = parseFloat(noiseSlider.value);
 
     lambdaVal.textContent = lam.toFixed(2);
-    noiseVal.textContent = mode === "real" ? "Fixed (Measured)" : noise.toFixed(2);
+    noiseVal.textContent = mode === "real" ? "Measured" : noise.toFixed(2);
     noiseSlider.disabled = mode === "real";
-    scenarioBadge.textContent = mode === "real" ? "Trained Trace" : "Synthetic Test";
+    scenarioBadge.textContent = mode === "real" ? "125M Trace" : "Synthetic Test";
 
     const data = buildScenarioData(mode, noise);
     const { a1, a2, targets, labels } = data;
@@ -199,21 +221,24 @@
 
     mSignal.textContent = (sigDiff * 100).toFixed(1) + "%";
     mNoise.textContent = (noiseDiff * 100).toFixed(1) + "%";
-    mSnr.textContent = `${snrDiff.toFixed(2)}× (${snrDb >= 0 ? "+" : ""}${snrDb.toFixed(1)} dB)`;
-    mBaseSnr.textContent = `${snrBase.toFixed(2)}× (${baseDb >= 0 ? "+" : ""}${baseDb.toFixed(1)} dB)`;
+    mSnr.textContent = `${snrDiff.toFixed(2)}x (${snrDb >= 0 ? "+" : ""}${snrDb.toFixed(1)} dB)`;
+    mBaseSnr.textContent = `${snrBase.toFixed(2)}x (${baseDb >= 0 ? "+" : ""}${baseDb.toFixed(1)} dB)`;
 
     if (mode === "real") {
+      const bosAfter = (diff[0] * 100).toFixed(1);
+      const bosBefore = (a1[0] * 100).toFixed(1);
+      const bosDrop = a1[0] > 0 ? (((a1[0] - diff[0]) / a1[0]) * 100).toFixed(1) : "0.0";
       sandboxInsight.innerHTML =
-        `<strong>Trained Model Trace (Layer 1, Head 0):</strong> The converged cancellation scalar for this layer is <strong>&lambda; = ${realTrace.learned_lambda.toFixed(4)}</strong> (slider at &lambda; = ${lam.toFixed(2)}). Map <i>A</i><sub>1</sub> places a sharp peak on the retrieved position while <i>A</i><sub>2</sub> targets neighboring distractors (e.g., T24, T34) and drives them negative in <i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub> (note: the SNR metric sums background L1 magnitude, so negative cancellation lobes are counted inside background energy).`;
+        `<strong>125M Measured Trace (FineWeb-Edu, Layer ${realTrace.layer_idx} Head ${realTrace.head_idx}):</strong> Converged scalar for this layer is <strong>&lambda; = ${realTrace.learned_lambda.toFixed(4)}</strong> (slider at &lambda; = ${lam.toFixed(2)}). On query <code>"...The pass key word is"</code>, target token <code>"${realTrace.target_word}"</code> (idx 21) stays sharp at <strong>${(sigDiff * 100).toFixed(1)}%</strong> while the <code>&lt;BOS&gt;</code> sink token <code>"The"</code> drops from <strong>${bosBefore}%</strong> to <strong>${bosAfter}%</strong> (${bosDrop}% reduction) and the trailing prompt tokens are canceled into small negative lobes.`;
     } else if (lam < 0.12) {
       sandboxInsight.innerHTML =
         `<strong>Standard Softmax Regime (&lambda; = ${lam.toFixed(2)}):</strong> Differential Attention approximately reduces to standard softmax, leaving <strong>${(noiseDiff * 100).toFixed(1)}%</strong> of probability mass on the <code>&lt;BOS&gt;</code> sink and background tokens. Increase &lambda; to observe common-mode cancellation.`;
     } else if (lam <= 1.02) {
       sandboxInsight.innerHTML =
-        `<strong>Active Noise Cancellation (&lambda; = ${lam.toFixed(2)}):</strong> Compared with standard softmax, background L1 energy drops from <strong>${(noiseBase * 100).toFixed(1)}%</strong> to <strong>${(noiseDiff * 100).toFixed(1)}%</strong>, improving SNR by <strong>${(snrDiff / Math.max(snrBase, 1e-5)).toFixed(1)}×</strong> while preserving target peaks and suppressing the <code>&lt;BOS&gt;</code> sink.`;
+        `<strong>Active Noise Cancellation (&lambda; = ${lam.toFixed(2)}):</strong> Background L1 energy drops from <strong>${(noiseBase * 100).toFixed(1)}%</strong> to <strong>${(noiseDiff * 100).toFixed(1)}%</strong>, improving SNR by <strong>${(snrDiff / Math.max(snrBase, 1e-5)).toFixed(1)}x</strong> while preserving target peaks and suppressing the <code>&lt;BOS&gt;</code> sink.`;
     } else {
       sandboxInsight.innerHTML =
-        `<strong>Over-Subtraction Regime (&lambda; = ${lam.toFixed(2)} &gt; 1.0):</strong> An overly large &lambda; introduces deep negative lobes across background tokens, causing L1 noise energy to rise again. The reparameterization in Eq. (2) allows each layer to learn an appropriate &lambda; automatically.`;
+        `<strong>Over-Subtraction Regime (&lambda; = ${lam.toFixed(2)} &gt; 1.0):</strong> An overly large &lambda; introduces deep negative lobes across background tokens, raising L1 residual energy again. The Eq. (2) reparameterization lets each layer learn its own operating &lambda; automatically.`;
     }
 
     // Clear canvas
@@ -231,7 +256,7 @@
 
     ctx.fillStyle = "#181c24";
     ctx.font = "600 12.5px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText("Top: Paired Softmax Distributions — A₁ (Standard, terracotta) vs. λ·A₂ (Noise Estimate, slate)", padL, 20);
+    ctx.fillText("Top: Paired Softmax Distributions — A1 (Signal + Noise, terracotta/green) vs. lambda*A2 (Noise Estimate, slate)", padL, 20);
 
     ctx.strokeStyle = "#e8ecf2";
     ctx.lineWidth = 1;
@@ -248,7 +273,7 @@
     }
 
     const slotW = plotW / N;
-    const barW = Math.max(3, slotW * 0.36);
+    const barW = Math.max(2.5, slotW * 0.36);
 
     for (let i = 0; i < N; i++) {
       const cx = padL + i * slotW + slotW * 0.5;
@@ -256,15 +281,15 @@
       const h2 = ((lam * a2[i]) / maxTop) * topH;
 
       ctx.fillStyle = targets.includes(i) ? "#2e7d5b" : "#b84a39";
-      ctx.fillRect(cx - barW - 1, topY + topH - h1, barW, h1);
+      ctx.fillRect(cx - barW - 0.8, topY + topH - h1, barW, h1);
 
       ctx.fillStyle = "#8aa2be";
-      ctx.fillRect(cx + 1, topY + topH - h2, barW, h2);
+      ctx.fillRect(cx + 0.8, topY + topH - h2, barW, h2);
     }
 
     // --- Bottom Panel: DiffAttn = A1 - lambda * A2 ---
     const botY = 236;
-    const botH = 164;
+    const botH = 160;
     const maxPos = Math.max(0.2, ...diff.map((v) => Math.max(0, v))) * 1.18;
     const maxNeg = Math.max(0.08, ...diff.map((v) => Math.max(0, -v))) * 1.25;
     const totalSpan = maxPos + maxNeg;
@@ -272,7 +297,7 @@
 
     ctx.fillStyle = "#181c24";
     ctx.font = "600 12.5px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText("Bottom: Differential Attention Output A_diff = A₁ − λ·A₂ (signal in green/blue, negative cancellation in light red)", padL, 222);
+    ctx.fillText("Bottom: Differential Attention Output A_diff = A1 - lambda*A2 (target green, residual blue, negative red)", padL, 222);
 
     ctx.strokeStyle = "#eef1f6";
     ctx.lineWidth = 1;
@@ -296,7 +321,7 @@
     ctx.fillText(" 0.00", 10, zeroY + 4);
     ctx.fillText(`-${maxNeg.toFixed(2)}`, 8, botY + botH + 2);
 
-    const diffBarW = Math.max(4, slotW * 0.62);
+    const diffBarW = Math.max(3.2, slotW * 0.62);
     for (let i = 0; i < N; i++) {
       const cx = padL + i * slotW + slotW * 0.5;
       const v = diff[i];
@@ -309,13 +334,16 @@
         ctx.fillRect(cx - diffBarW / 2, zeroY, diffBarW, bh);
       }
 
-      const nearTarget = targets.some((t) => Math.abs(i - t) === 1);
-      const showLabel = i === 0 || targets.includes(i) || (!nearTarget && (i % (N > 30 ? 4 : 3) === 0 || i === N - 1));
-      if (showLabel) {
-        ctx.fillStyle = targets.includes(i) ? "#2e7d5b" : "#6e7781";
-        ctx.font = targets.includes(i) ? "700 10.5px 'Segoe UI', Arial, sans-serif" : "10px Consolas, monospace";
+      const nearTarget = targets.some((t) => Math.abs(i - t) <= 2 && i !== t);
+      const isKeyTick = mode === "real"
+        ? (i === 0 || i === 10 || i === 12 || targets.includes(i) || i === 26 || i === 35 || i === 45 || i === N - 1)
+        : (i === 0 || targets.includes(i) || (!nearTarget && (i % 3 === 0 || i === N - 1)));
+      if (isKeyTick) {
+        ctx.fillStyle = targets.includes(i) ? "#2e7d5b" : "#4a5568";
+        ctx.font = targets.includes(i) ? "700 10.5px 'Segoe UI', Arial, sans-serif" : "9.5px Consolas, monospace";
         ctx.textAlign = "center";
-        ctx.fillText(labels[i], cx, botY + botH + 18);
+        const lbl = labels[i].length > 9 ? labels[i].slice(0, 8) : labels[i];
+        ctx.fillText(lbl, cx, botY + botH + 18);
       }
     }
     ctx.textAlign = "left";
@@ -356,7 +384,7 @@
     layerVal.textContent = `Layer l = ${curL}`;
     gLambdaInit.textContent = lamI.toFixed(3);
     gScaleFactor.textContent = scale.toFixed(3);
-    gGradAmp.textContent = `${amp.toFixed(2)}×`;
+    gGradAmp.textContent = `${amp.toFixed(2)}x`;
 
     const ctx = layerCanvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -380,7 +408,7 @@
 
     ctx.fillStyle = "#181c24";
     ctx.font = "600 12.5px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText("Layer Depth Schedule: λ_init(l) and Gradient Scale (1 − λ_init)", padL, 22);
+    ctx.fillText("Layer Depth Schedule: lambda_init(l) and Gradient Scale (1 - lambda_init)", padL, 22);
 
     ctx.strokeStyle = "#e8ecf2";
     ctx.lineWidth = 1;
@@ -449,7 +477,7 @@
     ctx.fillStyle = "#6e7781";
     ctx.font = "11px Consolas, monospace";
     ctx.textAlign = "center";
-    [1, 5, 10, 15, 20, 28].forEach((l) => {
+    [1, 4, 8, 12, 16, 20, 28].forEach((l) => {
       ctx.fillText(`L${l}`, xOf(l), padT + plotH + 18);
     });
     ctx.textAlign = "left";
@@ -458,12 +486,12 @@
     ctx.fillRect(padL + 8, padT + plotH - 36, 14, 3);
     ctx.fillStyle = "#181c24";
     ctx.font = "11px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText("λ_init(l) → 0.80", padL + 28, padT + plotH - 31);
+    ctx.fillText("lambda_init(l) -> 0.80", padL + 28, padT + plotH - 31);
 
     ctx.fillStyle = "#b8731b";
     ctx.fillRect(padL + 8, padT + plotH - 18, 14, 3);
     ctx.fillStyle = "#181c24";
-    ctx.fillText("1 − λ_init(l) → 0.20", padL + 28, padT + plotH - 13);
+    ctx.fillText("1 - lambda_init(l) -> 0.20", padL + 28, padT + plotH - 13);
   }
 
   if (layerSlider) layerSlider.addEventListener("input", renderLayerPlot);
@@ -473,9 +501,9 @@
   const kernelDetail = document.getElementById("kernelDetail");
 
   const KERNEL_INFO = {
-    std: "<strong>Selected — Standard MHA (FlashAttention-2):</strong> Each layer holds 4<i>d</i><sub>model</sub><sup>2</sup> projection parameters and invokes a single fused attention kernel. It serves as the 1.00× throughput baseline without differential noise cancellation.",
-    diff1: "<strong>Selected — FlashDiffAttn_1 (Paper Appendix A Benchmark):</strong> Designed for libraries supporting different Q/K and V head dimensions (e.g., <code>xformers</code> or the authors' <code>customized-flash-attention</code> at <code>aka.ms/flash-diff</code>). Requires only 2 <code>flash_attn</code> calls without splitting <i>V</i>, with 13B-2K throughput down only <strong>6%</strong> in training and <strong>5%</strong> in prefill.",
-    diff2: "<strong>Selected — FlashDiffAttn_2 (Standard FlashAttention-2, No Custom Kernel):</strong> Designed for official <code>flash-attention</code> packages that require matching Q/K/V head dimensions. Splits <i>V</i> into [<i>V</i><sub>1</sub>, <i>V</i><sub>2</sub>], performs 4 standard <code>flash_attn</code> calls, and concatenates before subtracting—deployable without compiling custom kernels."
+    std: "<strong>Selected &mdash; Standard MHA (Fused Causal Baseline):</strong> Each layer holds 4<i>d</i><sub>model</sub><sup>2</sup> projection parameters and invokes a single fused causal attention kernel. In our 125M run (12L, seq=1024), average throughput was ~104k tok/s without differential noise cancellation.",
+    diff1: "<strong>Selected &mdash; FlashDiffAttn_1 (Asymmetric QK/V):</strong> Designed for attention backends supporting different Q/K and V head dimensions (e.g., customized FlashAttention kernels). Requires only 2 fused calls without splitting <i>V</i>, keeping memory traffic close to Standard MHA.",
+    diff2: "<strong>Selected &mdash; FlashDiffAttn_2 (Used in Our 125M Reproduction):</strong> Splits the wide value projection <i>V</i> &isin; &#8477;<sup><i>N</i>&times;2<i>d</i></sup> into [<i>V</i><sub>1</sub>, <i>V</i><sub>2</sub>], invokes 4 mathematically exact fused causal attention calls, and combines [<i>A</i><sub>11</sub>&minus;&lambda;<i>A</i><sub>21</sub>, <i>A</i><sub>12</sub>&minus;&lambda;<i>A</i><sub>22</sub>]. In our 125M runs (12L, seq=1024), average throughput was ~92k tok/s vs. ~104k tok/s for Standard MHA (&minus;11.4% overhead, zero custom kernel compilation)."
   };
 
   kernelCards.forEach((card) => {
@@ -496,7 +524,7 @@
     });
   });
 
-  /* ==================== 5. Tab Switching (Reproduction & Benchmarks) ==================== */
+  /* ==================== 5. Tab Switching (5 Reproduction Tabs) ==================== */
   const tabBtns = document.querySelectorAll(".tab-btn[data-tab-group]");
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {

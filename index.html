@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Differential Transformer (ICLR 2025) — Method Deep-Dive &amp; Empirical Reproduction</title>
-  <meta name="description" content="Project page for Differential Transformer (ICLR 2025, arXiv:2410.05258): interactive differential denoising lab, gradient-flow analysis, mechanism animation, and controlled empirical reproduction." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312345b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='bold' fill='%23ffffff'%3E%CE%94%3C/text%3E%3C/svg%3E" />
+  <title>Differential Transformer (ICLR 2025) — Mechanism Study &amp; 125M Empirical Reproduction</title>
+  <meta name="description" content="Project page for Differential Transformer (ICLR 2025, arXiv:2410.05258): interactive differential denoising lab, gradient-flow analysis, 24s mechanism walkthrough, 125M FineWeb-Edu real LLM reproduction, and 792K Noisy-MQAR synthetic control." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312345b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='bold' fill='%23ffffff'%3E%CE%94%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,7 +22,6 @@
         <a href="#sandbox">Denoising Lab</a>
         <a href="#method">Method</a>
         <a href="#reproduction">Reproduction</a>
-        <a href="#benchmarks">Benchmarks</a>
         <a href="#citation">BibTeX</a>
       </div>
     </div>
@@ -33,26 +32,27 @@
     <div class="container">
       <div class="venue-badges">
         <span class="badge badge-venue">ICLR 2025</span>
-        <span class="badge">arXiv:2410.05258v2 (Apr 2025)</span>
+        <span class="badge">arXiv:2410.05258v2</span>
+        <span class="badge">Dual-Scale Empirical Study (125M &amp; 792K)</span>
       </div>
 
       <h1 class="hero-title">Differential Transformer</h1>
       <p class="hero-subtitle">
-        Canceling common-mode attention noise via the difference between two separate softmax attention maps. This page supplements the paper with an animated walkthrough, interactive diagnostics, and controlled empirical ablations.
+        Canceling common-mode attention noise via the difference between two separate softmax attention maps. Rather than repeating large-scale tables from the paper, this page supplements the work with an original mechanism walkthrough, interactive diagnostics, and independent dual-scale empirical ablations.
       </p>
 
       <div class="authors" aria-label="Paper Authors">
-        <span>Tianzhu Ye<sup>*†‡</sup></span>
-        <span>Li Dong<sup>*†</sup></span>
-        <span>Yuqing Xia<sup>*†</sup></span>
-        <span>Yutao Sun<sup>*†‡</sup></span>
-        <span>Yi Zhu<sup>†</sup></span>
-        <span>Gao Huang<sup>‡</sup></span>
-        <span>Furu Wei<sup>†</sup></span>
+        <span>Tianzhu Ye<sup>*&#8224;&#8225;</sup></span>
+        <span>Li Dong<sup>*&#8224;</sup></span>
+        <span>Yuqing Xia<sup>*&#8224;</sup></span>
+        <span>Yutao Sun<sup>*&#8224;&#8225;</sup></span>
+        <span>Yi Zhu<sup>&#8224;</sup></span>
+        <span>Gao Huang<sup>&#8225;</sup></span>
+        <span>Furu Wei<sup>&#8224;</sup></span>
       </div>
       <div class="affiliations" style="margin-bottom:1.65rem;">
-        <span><sup>†</sup> Microsoft Research</span>
-        <span><sup>‡</sup> Tsinghua University</span>
+        <span><sup>&#8224;</sup> Microsoft Research</span>
+        <span><sup>&#8225;</sup> Tsinghua University</span>
         <span><sup>*</sup> Equal contribution</span>
       </div>
 
@@ -80,27 +80,27 @@
         </a>
       </div>
 
-      <!-- 4 KPI Highlights -->
+      <!-- 4 KPI Highlights: 100% Measured 125M FineWeb-Edu Results -->
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-val">~65%</div>
-          <div class="kpi-label">Scaling Efficiency (Fig. 3)</div>
-          <div class="kpi-sub">Matches standard Transformer LM loss with ~65% model size or tokens</div>
+          <div class="kpi-val">&minus;0.048 NLL</div>
+          <div class="kpi-label">125M AR-Hit Recall Loss</div>
+          <div class="kpi-sub">DIFF 1.459 vs. Std 1.508; removing GroupNorm degrades to 1.554</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val accent-green">+76%</div>
-          <div class="kpi-label">64K Retrieval Peak (Fig. 5)</div>
-          <div class="kpi-sub">Multi-needle accuracy at 25% depth: DIFF 88% vs. Transformer 12%</div>
+          <div class="kpi-val accent-green">&minus;1.70 NLL</div>
+          <div class="kpi-label">English Passkey Target NLL</div>
+          <div class="kpi-sub">Mean 9.25 vs. 10.95 (&minus;3.72 at 50% depth); Answer Attn +30.0%</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val">2.73×</div>
-          <div class="kpi-label">Controlled Recall Gain (MQAR)</div>
-          <div class="kpi-sub">~792K param-matched Noisy-MQAR: DIFF 29.8% vs. Std 10.9%</div>
+          <div class="kpi-val">1.57&times; &darr;</div>
+          <div class="kpi-label">Logit Outlier Suppression</div>
+          <div class="kpi-sub">Top-1 logit 47.75 to 30.50; hidden Top-1 drops 17.27 to 11.77</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-val accent-amber">2.84× ↓</div>
-          <div class="kpi-label">Outlier Suppression (Repro)</div>
-          <div class="kpi-sub">Top-1 attention logit drops from 128.1 to 45.1 (cf. Table 5)</div>
+          <div class="kpi-val accent-amber">+1.65 PPL</div>
+          <div class="kpi-label">12L Scaling Ablation Cost</div>
+          <div class="kpi-sub">Dropping (1&minus;&lambda;<sub>init</sub>) lifts val PPL from 42.78 to 44.43 at 12 layers</div>
         </div>
       </div>
     </div>
@@ -127,9 +127,9 @@
 
         <div class="video-chapters">
           <div class="chapter-pills" role="group" aria-label="Video chapter navigation">
-            <button class="chip-btn active" type="button" data-seek="0">Act I · Attention Distraction (0:00)</button>
-            <button class="chip-btn" type="button" data-seek="7.5">Act II · Live Differential Cancellation (0:08)</button>
-            <button class="chip-btn" type="button" data-seek="17.5">Act III · Matrix Sparsity &amp; Gains (0:18)</button>
+            <button class="chip-btn active" type="button" data-seek="0">Act I &middot; Attention Distraction (0:00)</button>
+            <button class="chip-btn" type="button" data-seek="7.5">Act II &middot; Live Differential Cancellation (0:08)</button>
+            <button class="chip-btn" type="button" data-seek="17.5">Act III &middot; Matrix Sparsity &amp; Gains (0:18)</button>
           </div>
           <span style="font-size:0.8rem; color:var(--ink-muted);">Select a chapter to jump directly</span>
         </div>
@@ -148,7 +148,7 @@
         <span class="section-kicker">Interactive Lab 01</span>
         <h2 class="section-title">Differential Attention Denoising Sandbox</h2>
         <p class="section-desc">
-          Adjust <strong>&lambda; (cancellation weight)</strong> and <strong>common-mode noise intensity</strong> to compare standard softmax (<i>A</i><sub>1</sub>) against differential attention (<i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub>), including signal-to-noise ratio, sparsity, and negative suppression. Switch to Scenario C to inspect a measured attention trace from our trained model.
+          Adjust <strong>&lambda; (cancellation weight)</strong> and <strong>common-mode noise intensity</strong> to compare standard softmax (<i>A</i><sub>1</sub>) against differential attention (<i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub>), tracking signal retention, residual L1 noise, and SNR. Switch to Scenario C to inspect the measured 52-token English passkey retrieval trace from our trained 125M model.
         </p>
       </div>
 
@@ -157,27 +157,27 @@
           <div class="control-group">
             <label for="scenarioSelect">
               <span>Scenario Mode</span>
-              <span class="control-val" id="scenarioBadge">Synthetic Test</span>
+              <span class="control-val" id="scenarioBadge">125M Trace</span>
             </label>
             <select id="scenarioSelect" class="styled-select">
+              <option value="real" selected>Scenario C: 125M English Passkey Trace ("silver", L9 H2)</option>
               <option value="single">Scenario A: Single-Needle Retrieval (with &lt;BOS&gt; Sink)</option>
               <option value="multi">Scenario B: Multi-Needle Retrieval (K=2 + Heavy Noise)</option>
-              <option value="real">Scenario C: Trained Model Attention Trace (Layer 1, Head 0)</option>
             </select>
           </div>
 
           <div class="control-group">
             <label for="lambdaSlider">
               <span>Cancellation Factor &lambda;</span>
-              <span class="control-val" id="lambdaVal">0.75</span>
+              <span class="control-val" id="lambdaVal">0.65</span>
             </label>
-            <input id="lambdaSlider" type="range" min="0.00" max="1.20" step="0.01" value="0.75" />
+            <input id="lambdaSlider" type="range" min="0.00" max="1.20" step="0.01" value="0.65" />
           </div>
 
           <div class="control-group">
             <label for="noiseSlider">
               <span>Background Noise Strength</span>
-              <span class="control-val" id="noiseVal">0.65</span>
+              <span class="control-val" id="noiseVal">Measured</span>
             </label>
             <input id="noiseSlider" type="range" min="0.10" max="1.00" step="0.05" value="0.65" />
           </div>
@@ -185,15 +185,15 @@
 
         <div class="sandbox-metrics">
           <div class="metric-box">
-            <div class="m-title">Target Signal Weight (↑)</div>
+            <div class="m-title">Target Signal Weight (&uarr;)</div>
             <div class="m-num" id="mSignal" style="color:var(--success);">--</div>
           </div>
           <div class="metric-box">
-            <div class="m-title">Background Noise L1 (↓)</div>
+            <div class="m-title">Background Noise L1 (&darr;)</div>
             <div class="m-num" id="mNoise" style="color:var(--danger);">--</div>
           </div>
           <div class="metric-box">
-            <div class="m-title">Differential SNR (↑)</div>
+            <div class="m-title">Differential SNR (&uarr;)</div>
             <div class="m-num" id="mSnr" style="color:var(--primary);">--</div>
           </div>
           <div class="metric-box">
@@ -207,7 +207,7 @@
         </div>
 
         <div class="insight-callout" id="sandboxInsight">
-          <strong>Observation:</strong> Drag the &lambda; slider to observe how the output shifts. At &lambda; = 0, Differential Attention reduces to standard softmax; increasing &lambda; cancels shared background noise and flattens the &lt;BOS&gt; sink while preserving target peaks.
+          <strong>125M Measured Trace (FineWeb-Edu, Layer 9 Head 2):</strong> Loading English passkey trace for target token <code>"silver"</code> at index 21...
         </div>
       </div>
     </div>
@@ -220,7 +220,7 @@
         <span class="section-kicker">Method Deep-Dive</span>
         <h2 class="section-title">Architecture Alignment, Gradient Scaling, and Kernel Trade-Offs</h2>
         <p class="section-desc">
-          A structured breakdown of exact parameter matching, negative weights and outlier suppression, head-wise GroupNorm with (1&minus;&lambda;<sub>init</sub>) gradient alignment, and FlashDiffAttn throughput characteristics.
+          An independent breakdown of exact parameter matching, negative attention weights and outlier suppression, head-wise GroupNorm with (1&minus;&lambda;<sub>init</sub>) gradient alignment, and FlashDiffAttn tensor layouts.
         </p>
       </div>
 
@@ -232,7 +232,7 @@
         <div class="figure-frame">
           <img src="assets/arch_comparison.svg" alt="Comparison diagram of Standard Multi-Head Attention and Differential Multi-Head Attention showing parameter-matched tensor shapes" />
           <div class="figure-caption">
-            <strong>Figure 1:</strong> Differential MHA halves the number of heads (<i>h</i> &rarr; <i>h</i>/2), splits each head's queries and keys into pairs (<i>Q</i><sub>1</sub>, <i>Q</i><sub>2</sub>, <i>K</i><sub>1</sub>, <i>K</i><sub>2</sub> &isin; &#8477;<sup><i>N</i>&times;<i>d</i></sup>), and doubles the value dimension (<i>V</i> &isin; &#8477;<sup><i>N</i>&times;2<i>d</i></sup>), preserving identical parameter count and backbone FLOPs relative to standard Transformer.
+            <strong>Figure 1:</strong> Differential MHA halves the number of heads (<i>h</i> &rarr; <i>h</i>/2), splits each head's queries and keys into pairs (<i>Q</i><sub>1</sub>, <i>Q</i><sub>2</sub>, <i>K</i><sub>1</sub>, <i>K</i><sub>2</sub> &isin; &#8477;<sup><i>N</i>&times;<i>d</i></sup>), and doubles the value dimension (<i>V</i> &isin; &#8477;<sup><i>N</i>&times;2<i>d</i></sup>), preserving identical backbone parameter count (4<i>d</i><sub>model</sub><sup>2</sup>) relative to standard Transformer.
           </div>
         </div>
 
@@ -254,11 +254,11 @@
           </li>
           <li>
             <span class="step-num">2</span>
-            <strong>Negative weights and attention sinks:</strong> After subtraction, each row sums to <code>1 &minus; &lambda;</code> and allows small negative values. Because excess probability mass no longer needs to accumulate at <code>&lt;BOS&gt;</code>, extreme outliers in attention logits and hidden states are sharply reduced.
+            <strong>Negative weights and attention sinks:</strong> After subtraction, each row sums to <code>1 &minus; &lambda;</code> and allows small negative values. In our 125M real English trace, <code>&lt;BOS&gt;</code> token <code>"The"</code> drops from 0.1112 to 0.0430 (&minus;61.3%) while target <code>"silver"</code> remains anchored at 0.6750.
           </li>
           <li>
             <span class="step-num">3</span>
-            <strong>Role of head-wise GroupNorm:</strong> Differential attention outputs are sparser and exhibit wider variance disparities across heads. Applying independent RMSNorm per head (referred to as <code>GroupNorm</code> in the paper) stabilizes optimization; removing it causes substantial degradation in both Table 6 and our controlled ablation.
+            <strong>Role of head-wise GroupNorm:</strong> Differential attention outputs are sparser and exhibit wider variance disparities across heads. Applying independent RMSNorm per head (referred to as <code>GroupNorm</code> in the paper) stabilizes optimization; removing it causes sharp AR-Hit loss degradation at both 4-layer and 12-layer depths.
           </li>
         </ul>
       </div>
@@ -269,7 +269,7 @@
           3.2 Interactive Lab 02: Layer Depth <i>l</i>, &lambda;<sub>init</sub>(<i>l</i>) Schedule, and Appendix G Gradient Flow
         </h3>
         <p style="margin:0 0 1.1rem; font-size:0.9rem; color:var(--ink-secondary);">
-          Why multiply each normalized head output by the fixed scalar <code>(1 &minus; &lambda;<sub>init</sub>)</code>? Move the layer slider <strong><i>l</i> &isin; [1, 28]</strong> to inspect the Jacobian amplification that would occur in deep layers without this rescaling factor.
+          Why multiply each normalized head output by the fixed scalar <code>(1 &minus; &lambda;<sub>init</sub>)</code>? Move the layer slider <strong><i>l</i> &isin; [1, 28]</strong> to inspect the backward Jacobian amplification that occurs without rescaling, and compare our 4-layer vs. 12-layer empirical ablations below.
         </p>
 
         <div class="two-col">
@@ -295,21 +295,21 @@
               </div>
               <div class="metric-box">
                 <div class="m-title">Jacobian Gain w/o Scaling</div>
-                <div class="m-num" id="gGradAmp" style="color:var(--danger);">4.50×</div>
+                <div class="m-num" id="gGradAmp" style="color:var(--danger);">4.50&times;</div>
               </div>
               <div class="metric-box">
                 <div class="m-title">Gradient Ratio vs. Standard</div>
-                <div class="m-num" style="color:var(--success);">~1.00×</div>
+                <div class="m-num" style="color:var(--success);">~1.00&times;</div>
               </div>
             </div>
 
             <details class="derivation">
-              <summary>Show mathematical derivation (Appendix G, Eq. 6–9)</summary>
+              <summary>Show mathematical derivation (Appendix G, Eq. 6&ndash;9)</summary>
               <div class="deriv-body">
                 <p>At initialization, let a single differential head output be <i>x</i> = (<i>A</i><sub>1</sub> &minus; &lambda;<sub>init</sub><i>A</i><sub>2</sub>)<i>V</i>. Since rows of <i>A</i><sub>1</sub> and <i>A</i><sub>2</sub> sum to 1 and are independent of <i>V</i>, the output magnitude scales as:</p>
                 <p style="text-align:center; font-family:var(--font-math);">||<i>x</i>||<sub>2</sub> / &radic;(2<i>d</i>) = &Theta;(1 &minus; &lambda;<sub>init</sub>)</p>
-                <p>Applying <code>RMSNorm(x)</code> without the multiplier <code>(1 &minus; &lambda;<sub>init</sub>)</code> divides out that scale, amplifying the backward Jacobian by <strong>1 / (1 &minus; &lambda;<sub>init</sub>)</strong> (up to <strong>5.0×</strong> at layer 28) and causing learning-rate mismatch relative to a standard Transformer.</p>
-                <p style="margin-bottom:0;">Multiplying by <code>&gamma; = 1 &minus; &lambda;<sub>init</sub></code> restores the forward norm to &Theta;(1 &minus; &lambda;<sub>init</sub>) and keeps backward gradients at &Theta;(1), allowing direct reuse of standard LLaMA-style hyperparameters.</p>
+                <p>Applying <code>RMSNorm(x)</code> without the multiplier <code>(1 &minus; &lambda;<sub>init</sub>)</code> divides out that scale, amplifying the backward Jacobian by <strong>1 / (1 &minus; &lambda;<sub>init</sub>)</strong> (up to <strong>4.50&times;</strong> at layer 12 and <strong>5.00&times;</strong> at layer 28) and causing learning-rate mismatch relative to a standard Transformer.</p>
+                <p style="margin-bottom:0;">In our controlled runs, dropping this scaling changed 4-layer accuracy by only &minus;0.8%, but at 12 layers raised FineWeb-Edu validation PPL from <strong>42.78 to 44.43 (+1.65 PPL)</strong> with persistently elevated gradient norms.</p>
               </div>
             </details>
           </div>
@@ -326,95 +326,60 @@
           3.3 Interactive Lab 03: Parameter Match &amp; FlashDiffAttn Kernel Options
         </h3>
         <p style="margin:0 0 0.9rem; font-size:0.9rem; color:var(--ink-secondary);">
-          Select an implementation option below to compare tensor layouts, parameter counts, and kernel call patterns (H100 80GB throughput figures from Table 7 of the paper).
+          Compare tensor layouts, projection dimensions, and kernel call patterns across Standard MHA and the two Appendix A FlashDiffAttn variants. Our 125M reproduction uses <strong>FlashDiffAttn_2</strong> so every attention call runs on fused causal SDPA kernels without compiling custom extensions.
         </p>
 
         <div class="tensor-grid" id="kernelGrid">
           <div class="tensor-card" data-kernel="std" tabindex="0" role="button">
-            <h4>Standard MHA (FlashAttention-2)</h4>
-            <div class="tensor-meta">Q,K,V: [B, h, N, d] · Params = 4d<sub>model</sub><sup>2</sup></div>
-            <p class="tensor-desc">Single fused FlashAttention-2 call. Serves as the 1.00× throughput baseline without differential noise cancellation.</p>
+            <h4>Standard MHA (Fused Causal)</h4>
+            <div class="tensor-meta">Q,K,V: [B, h, N, d] &middot; Params = 4d<sub>model</sub><sup>2</sup></div>
+            <p class="tensor-desc">Single fused attention kernel call. Serves as the 1.00&times; throughput baseline without differential noise cancellation.</p>
           </div>
-          <div class="tensor-card selected" data-kernel="diff1" tabindex="0" role="button">
+          <div class="tensor-card" data-kernel="diff1" tabindex="0" role="button">
             <h4>FlashDiffAttn_1 (Asymmetric QK/V)</h4>
-            <div class="tensor-meta">Q<sub>1,2</sub>,K<sub>1,2</sub>: [B, h/2, N, d] · V: [B, h/2, N, 2d]</div>
-            <p class="tensor-desc">For libraries supporting different Q/K and V head dimensions (e.g., <code>xformers</code> or <code>aka.ms/flash-diff</code>): 2 <code>flash_attn</code> calls without splitting <i>V</i>.</p>
+            <div class="tensor-meta">Q<sub>1,2</sub>,K<sub>1,2</sub>: [B, h/2, N, d] &middot; V: [B, h/2, N, 2d]</div>
+            <p class="tensor-desc">For attention libraries supporting distinct Q/K and V head dimensions: 2 fused calls without splitting <i>V</i>.</p>
           </div>
-          <div class="tensor-card" data-kernel="diff2" tabindex="0" role="button">
-            <h4>FlashDiffAttn_2 (Standard FlashAttn-2)</h4>
-            <div class="tensor-meta">Split V &rarr; [V<sub>1</sub>, V<sub>2</sub>] · 4&times; flash_attn + Concat</div>
-            <p class="tensor-desc">For official <code>flash-attention</code> packages requiring equal Q/K/V dimensions: splits <i>V</i> into halves and runs 4 calls followed by concatenation and subtraction.</p>
+          <div class="tensor-card selected" data-kernel="diff2" tabindex="0" role="button">
+            <h4>FlashDiffAttn_2 (Used in 125M Run)</h4>
+            <div class="tensor-meta">Split V &rarr; [V<sub>1</sub>, V<sub>2</sub>] &middot; 4&times; Fused Calls + Concat</div>
+            <p class="tensor-desc">For standard FlashAttention kernels requiring equal Q/K/V dimensions: splits <i>V</i> into halves and runs 4 calls before subtracting.</p>
           </div>
         </div>
 
         <div class="insight-callout" id="kernelDetail">
-          <strong>Selected — FlashDiffAttn_1 (Paper Appendix A Benchmark):</strong> Total projection parameters match standard MHA (<i>W<sup>Q</sup></i>, <i>W<sup>K</sup></i>, <i>W<sup>V</sup></i>, <i>W<sup>O</sup></i> are each <i>d</i><sub>model</sub><sup>2</sup>). Using the paper's <code>customized-flash-attention</code> (<code>aka.ms/flash-diff</code>) with 2 calls and unsplit <i>V</i>, 13B-2K throughput drops by only <strong>6%</strong> in training and <strong>5%</strong> in prefill.
-        </div>
-
-        <div class="table-wrap">
-          <table class="acad-table">
-            <thead>
-              <tr>
-                <th>Model Size &amp; Context (H100 80GB, Table 7)</th>
-                <th>Mode</th>
-                <th>Transformer (tok/s)</th>
-                <th>DIFF (FlashDiffAttn_1)</th>
-                <th>Relative Change</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>3B · Context 2K</td>
-                <td>Training / Prefill</td>
-                <td>7,247 / 51,228</td>
-                <td>6,635 / 46,811</td>
-                <td>&minus;9% / &minus;9%</td>
-              </tr>
-              <tr>
-                <td>3B · Context 4K</td>
-                <td>Training / Prefill</td>
-                <td>7,491 / 48,762</td>
-                <td>6,718 / 44,521</td>
-                <td>&minus;12% / &minus;10%</td>
-              </tr>
-              <tr class="row-highlight">
-                <td>13B · Context 2K</td>
-                <td>Training / Prefill</td>
-                <td>998 / 14,346</td>
-                <td>942 / 13,653</td>
-                <td>&minus;6% / &minus;5%</td>
-              </tr>
-            </tbody>
-          </table>
+          <strong>Selected &mdash; FlashDiffAttn_2 (Used in Our 125M Reproduction):</strong> Splits the wide value projection <i>V</i> &isin; &#8477;<sup><i>N</i>&times;2<i>d</i></sup> into [<i>V</i><sub>1</sub>, <i>V</i><sub>2</sub>], invokes 4 mathematically exact fused causal attention calls, and combines [<i>A</i><sub>11</sub>&minus;&lambda;<i>A</i><sub>21</sub>, <i>A</i><sub>12</sub>&minus;&lambda;<i>A</i><sub>22</sub>]. In our 125M runs (12L, seq=1024), average throughput was ~92k tok/s vs. ~104k tok/s for Standard MHA (&minus;11.4% overhead, zero custom kernel compilation).
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== Section 4: Controlled Reproduction & Extended Ablation ==================== -->
+  <!-- ==================== Section 4: Dual-Scale Empirical Reproduction ==================== -->
   <section id="reproduction" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <span class="section-kicker">Empirical Reproduction &amp; Extended Ablation</span>
-        <h2 class="section-title">Controlled Reproduction and Extended Ablations</h2>
+        <span class="section-kicker">Independent Empirical Reproduction</span>
+        <h2 class="section-title">125M FineWeb-Edu Language Modeling &amp; 792K Synthetic Control</h2>
         <p class="section-desc">
-          On five parameter-matched (~792K) 4-layer RoPE + SwiGLU decoder models, we evaluate <strong>Zoology-style Noisy-MQAR</strong> (multi-query associative recall under heavy background noise) and add two fine-grained ablations not reported separately in the paper.
+          All numbers, plots, and attention traces below were measured directly from our own trained models. Primary study: four parameter-matched <strong>~123.6M 12-layer</strong> decoder models trained on <strong>FineWeb-Edu (sample/10BT)</strong> for 419.4M tokens each (1.68B total tokens, seq=1024, batch=262K tokens). Control study: five <strong>~792K 4-layer</strong> models on synthetic Noisy-MQAR.
         </p>
       </div>
 
       <div class="tab-bar" role="tablist" aria-label="Reproduction result tabs">
-        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-group="repro" data-tab="repro-ablation">1. Five-Variant Ablation</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-heatmap">2. Length &times; Depth Heatmap</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-outliers">3. Outliers &amp; INT4 Quantization</button>
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-group="repro" data-tab="repro-125m-lm">1. 125M LM &amp; AR-Hit</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-125m-pos">2. Position &amp; Extrapolation</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-125m-needle">3. English Passkey &amp; SNR</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-125m-quant">4. Outliers &amp; INT4 Quant</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-mqar">5. 792K Noisy-MQAR Control</button>
       </div>
 
-      <!-- Tab 1: Ablation Curves -->
-      <div class="tab-panel active" data-panel-group="repro" id="repro-ablation">
+      <!-- Tab 1: 125M LM & AR-Hit Ablation -->
+      <div class="tab-panel active" data-panel-group="repro" id="repro-125m-lm">
         <div class="card">
           <div class="figure-frame">
-            <img src="assets/exp_ablation_curves.png" alt="Validation accuracy and training loss convergence curves across five parameter-matched model variants" />
+            <img src="assets/exp_125m_ppl_ar.png" alt="125M FineWeb-Edu validation perplexity convergence curves and AR-Hit versus Others loss breakdown across four parameter-matched models" />
             <div class="figure-caption">
-              <strong>Figure 2 (Reproduction):</strong> (a) Validation associative recall accuracy on Noisy-MQAR (L=128, K=10); (b) training cross-entropy loss convergence across five parameter-matched (~792K) models.
+              <strong>Figure 2 (125M FineWeb-Edu):</strong> (a) Validation perplexity convergence over 419.4M training tokens with zoomed inset on 260M&ndash;419M tokens; (b) Final 200-sequence validation cross-entropy decomposed into associative-recall (<code>AR-Hit</code>, 15.7% of tokens) and remaining (<code>Others</code>) tokens.
             </div>
           </div>
 
@@ -422,10 +387,333 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>Model Variant (4L, d<sub>model</sub>=128, 1200 steps)</th>
+                  <th>125M Variant (12L, d=768, 419.4M tokens)</th>
                   <th>Params</th>
-                  <th>Val Accuracy (L=128, K=10) ↑</th>
-                  <th>Final Loss ↓</th>
+                  <th>Val Loss / PPL &darr;</th>
+                  <th>AR-Hit NLL (PPL) &darr;</th>
+                  <th>Others NLL &darr;</th>
+                  <th>Step-1 GradNorm</th>
+                  <th>Train Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Standard Transformer (h=12, d=64)</td>
+                  <td>123,587,328</td>
+                  <td>3.7524 / 42.623</td>
+                  <td>1.5075 (4.515)</td>
+                  <td class="tag-good">4.1704</td>
+                  <td>9.938</td>
+                  <td>67.1 min</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>DIFF Transformer (Full, Eq. 1&ndash;3)</td>
+                  <td>123,591,936</td>
+                  <td>3.7561 / 42.783*</td>
+                  <td class="tag-good">1.4593 (4.303)</td>
+                  <td>4.1838</td>
+                  <td>12.235</td>
+                  <td>75.7 min</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o Head-wise GroupNorm</td>
+                  <td>123,590,400</td>
+                  <td class="tag-bad">3.7678 / 43.284</td>
+                  <td class="tag-bad">1.5539 (4.730)</td>
+                  <td>4.1800</td>
+                  <td>5.872</td>
+                  <td>75.9 min</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o (1 &minus; &lambda;<sub>init</sub>) Scaling</td>
+                  <td>123,591,936</td>
+                  <td class="tag-bad">3.7940 / 44.433</td>
+                  <td>1.4643 (4.324)</td>
+                  <td class="tag-bad">4.2278</td>
+                  <td>12.508</td>
+                  <td>76.4 min</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-callout">
+            <strong>Key findings (*step-1600 checkpoint eval: DIFF 42.603 vs. Standard 42.643):</strong>
+            (1) At 125M / 0.42B tokens, <code>DIFF (Full)</code> ties Standard on overall PPL while achieving the <strong>lowest AR-Hit recall loss (1.4593 vs. 1.5075, &minus;0.0482 NLL)</strong>.
+            (2) Removing <code>GroupNorm</code> degrades AR-Hit sharply to 1.5539 (+0.0946 NLL vs. Full) and causes shallow-layer &lambda; to drift abnormally high (L1&ndash;L2: <strong>0.864 / 0.842</strong> vs. Full <strong>0.103 / 0.459</strong>).
+            (3) Removing <code>(1&minus;&lambda;<sub>init</sub>)</code> scaling causes the largest overall PPL penalty (<strong>44.433, +1.65 PPL</strong>) and elevated training gradient norms (0.45&ndash;0.82 vs. 0.25&ndash;0.45), empirically confirming Appendix G at 12-layer depth.
+          </div>
+
+          <div class="table-wrap" style="margin-top:1rem;">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Converged &lambda; by Layer</th>
+                  <th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th><th>L7</th><th>L8</th><th>L9</th><th>L10</th><th>L11</th><th>L12</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>&lambda;<sub>init</sub>(<i>l</i>) Schedule</td>
+                  <td>0.200</td><td>0.355</td><td>0.471</td><td>0.556</td><td>0.619</td><td>0.666</td><td>0.701</td><td>0.727</td><td>0.746</td><td>0.760</td><td>0.770</td><td>0.778</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>DIFF (Full) Converged</td>
+                  <td>0.103</td><td>0.459</td><td>0.616</td><td>0.644</td><td>0.659</td><td>0.588</td><td>0.641</td><td>0.716</td><td>0.650</td><td>0.770</td><td>0.709</td><td>0.609</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o GroupNorm</td>
+                  <td class="tag-bad">0.864</td><td class="tag-bad">0.842</td><td>0.791</td><td>0.718</td><td>0.796</td><td>0.745</td><td>0.696</td><td>0.635</td><td>0.822</td><td>0.596</td><td>0.777</td><td>0.606</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o (1 &minus; &lambda;<sub>init</sub>)</td>
+                  <td>0.122</td><td>0.466</td><td>0.621</td><td>0.530</td><td>0.753</td><td>0.460</td><td>0.598</td><td>0.626</td><td>0.693</td><td>0.663</td><td>0.674</td><td>0.634</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Context Position & Extrapolation -->
+      <div class="tab-panel" data-panel-group="repro" id="repro-125m-pos">
+        <div class="card">
+          <div class="figure-frame">
+            <img src="assets/exp_125m_pos_nll.png" alt="Position-wise negative log-likelihood curve from token 0 to 1024 in-range and extrapolated from 1024 to 2048" />
+            <div class="figure-caption">
+              <strong>Figure 3 (125M FineWeb-Edu):</strong> Average NLL across 16 position buckets (128 tokens each, 128 validation sequences). Positions 0&ndash;1024 lie inside the pre-training window; positions 1024&ndash;2048 test zero-shot RoPE length extrapolation without long-context fine-tuning.
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Model Variant</th>
+                  <th>0&ndash;128</th>
+                  <th>512&ndash;640</th>
+                  <th>896&ndash;1024 (In-Range End)</th>
+                  <th>1024&ndash;1152</th>
+                  <th>1536&ndash;1664</th>
+                  <th>1920&ndash;2048 (2&times; Extrap.)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Standard Transformer</td>
+                  <td>4.0339</td>
+                  <td>3.6227</td>
+                  <td>3.6091</td>
+                  <td>3.6813</td>
+                  <td class="tag-good">4.0817</td>
+                  <td class="tag-good">4.4419</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>DIFF Transformer (Full)</td>
+                  <td class="tag-good">4.0256</td>
+                  <td>3.6229</td>
+                  <td class="tag-good">3.6048</td>
+                  <td class="tag-good">3.6737</td>
+                  <td class="tag-bad">4.8311</td>
+                  <td class="tag-bad">5.3427</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o GroupNorm</td>
+                  <td>4.0340</td>
+                  <td>3.6394</td>
+                  <td>3.6141</td>
+                  <td>3.6919</td>
+                  <td>4.8189</td>
+                  <td>5.3039</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o (1 &minus; &lambda;<sub>init</sub>)</td>
+                  <td>4.0716</td>
+                  <td>3.6584</td>
+                  <td>3.6483</td>
+                  <td>3.7026</td>
+                  <td>4.6520</td>
+                  <td>5.2276</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-callout">
+            <strong>Candid negative observation (zero-shot RoPE extrapolation):</strong> Within the trained 0&ndash;1024 window (and marginally up to ~1280), <code>DIFF (Full)</code> edges out Standard slightly (<code>3.6048 vs. 3.6091</code> at 896&ndash;1024). Beyond position 1280 without long-context continued pre-training, however, all three DIFF variants degrade more sharply than Standard (<code>5.34 vs. 4.44</code> at 1920&ndash;2048). This highlights why explicit long-context extension training (with adjusted RoPE base frequency) is essential when deploying differential attention past its training length.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: English Passkey Retrieval & SNR -->
+      <div class="tab-panel" data-panel-group="repro" id="repro-125m-needle">
+        <div class="card">
+          <div class="figure-frame">
+            <img src="assets/exp_125m_needle_attn.png" alt="English passkey target NLL across depths 10 to 90 percent and Answer versus Noise attention allocation bars" />
+            <div class="figure-caption">
+              <strong>Figure 4 (125M FineWeb-Edu):</strong> Real English passkey retrieval embedded into 300 held-out FineWeb-Edu passages (~700 context tokens, 40 trials per depth). (a) Target passkey token NLL (lower is better); (b) mean attention mass placed on the answer span versus L1 mass on background haystack tokens by the best retrieval head.
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Model Variant</th>
+                  <th>10% NLL</th>
+                  <th>25% NLL</th>
+                  <th>50% NLL</th>
+                  <th>75% NLL</th>
+                  <th>90% NLL</th>
+                  <th>Mean NLL &darr;</th>
+                  <th>Answer Attn &uarr;</th>
+                  <th>Exact Acc</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Standard Transformer</td>
+                  <td>13.275</td>
+                  <td>12.328</td>
+                  <td>11.788</td>
+                  <td>9.561</td>
+                  <td>7.774</td>
+                  <td>10.945</td>
+                  <td>0.2431</td>
+                  <td>0.0%</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>DIFF Transformer (Full)</td>
+                  <td>13.155</td>
+                  <td>11.626</td>
+                  <td class="tag-good">8.073</td>
+                  <td>6.331</td>
+                  <td>7.050</td>
+                  <td>9.247</td>
+                  <td class="tag-good">0.3161</td>
+                  <td>1.5%</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o GroupNorm</td>
+                  <td>13.110</td>
+                  <td class="tag-good">10.790</td>
+                  <td>8.603</td>
+                  <td>7.264</td>
+                  <td>7.477</td>
+                  <td>9.449</td>
+                  <td>0.2729</td>
+                  <td>0.5%</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o (1 &minus; &lambda;<sub>init</sub>)</td>
+                  <td>13.206</td>
+                  <td>11.557</td>
+                  <td>8.258</td>
+                  <td class="tag-good">5.765</td>
+                  <td class="tag-good">5.052</td>
+                  <td class="tag-good">8.768</td>
+                  <td>0.2771</td>
+                  <td class="tag-good">5.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-callout">
+            <strong>Retrieval-vs-LM trade-off &amp; &ldquo;silver&rdquo; trace:</strong>
+            <code>DIFF (Full)</code> achieves the highest answer-span attention allocation (<strong>0.3161 vs. 0.2431, +30.0%</strong>; peaking at <strong>0.4068 vs. 0.2084</strong> at 50% depth) and cuts mean passkey NLL by <strong>1.70</strong> (&minus;3.72 at 50% depth) relative to Standard. Notably, <code>DIFF w/o (1&minus;&lambda;<sub>init</sub>)</code> attains even higher greedy accuracy (5.0%, mostly at 75%&ndash;90% depth) because amplified gradients sharpen local copying heads&mdash;at the severe cost of overall language modeling (+1.65 PPL). Note also that L1 noise sums include negative cancellation lobes, explaining why DIFF's L1 metric (0.663) reads higher than Standard's non-negative mass (0.596).
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Outliers & INT4 Quantization -->
+      <div class="tab-panel" data-panel-group="repro" id="repro-125m-quant">
+        <div class="card">
+          <div class="figure-frame">
+            <img src="assets/exp_125m_outliers_quant.png" alt="125M attention logit outliers bar chart and dynamic absmax quantization PPL robustness curves from FP32 to INT4" />
+            <div class="figure-caption">
+              <strong>Figure 5 (125M FineWeb-Edu):</strong> (a) Top-1, Top-10, Top-100, and median absolute attention logit magnitudes across 64 validation sequences; (b) validation PPL under dynamic absmax quantization of attention logits (FP32 &rarr; INT8 &rarr; INT6 &rarr; INT4).
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>Model Variant</th>
+                  <th>Logit Top-1 / 10 / 100 &darr;</th>
+                  <th>Hidden Top-1 / 10 / 100 &darr;</th>
+                  <th>FP32 PPL</th>
+                  <th>INT8 PPL</th>
+                  <th>INT6 PPL</th>
+                  <th>INT4 PPL (&Delta;)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Standard Transformer</td>
+                  <td>47.75 / 46.40 / 43.65</td>
+                  <td>17.27 / 17.15 / 16.90</td>
+                  <td>42.642</td>
+                  <td>42.643</td>
+                  <td>42.678</td>
+                  <td>43.114 (+0.472)</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>DIFF Transformer (Full)</td>
+                  <td class="tag-good">30.50 / 29.46 / 27.96</td>
+                  <td>11.77 / 11.72 / 11.47</td>
+                  <td class="tag-good">42.600</td>
+                  <td class="tag-good">42.605</td>
+                  <td class="tag-good">42.632</td>
+                  <td>43.182 (+0.582)</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o GroupNorm</td>
+                  <td class="tag-bad">51.50 / 47.10 / 43.95</td>
+                  <td>7.90 / 7.87 / 7.73</td>
+                  <td>43.197</td>
+                  <td>43.206</td>
+                  <td>43.236</td>
+                  <td>43.904 (+0.707)</td>
+                </tr>
+                <tr>
+                  <td>DIFF w/o (1 &minus; &lambda;<sub>init</sub>)</td>
+                  <td>38.00 / 36.85 / 35.45</td>
+                  <td>14.38 / 14.27 / 13.83</td>
+                  <td>44.228</td>
+                  <td>44.229</td>
+                  <td>44.264</td>
+                  <td class="tag-bad">44.844 (+0.616)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="insight-callout">
+            <strong>Outlier compression requires GroupNorm:</strong> <code>DIFF (Full)</code> reduces Top-1 attention logit extremes by <strong>1.57&times; (&minus;36.1%, 47.75 &rarr; 30.50)</strong> and Top-1 hidden states by <strong>1.47&times; (&minus;31.8%, 17.27 &rarr; 11.77)</strong>. Removing <code>GroupNorm</code> pushes logit outliers <em>above</em> the Standard baseline (<strong>51.50</strong>) and widens the INT4 degradation (+0.707 PPL vs. +0.472 Std). At this 125M / 0.42B-token scale, baseline logits are much smaller than multi-billion-token LLMs, so both DIFF (Full) and Standard experience only modest INT4 PPL loss (+0.58 vs. +0.47).
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Synthetic Noisy-MQAR Control & Cross-Scale Synthesis -->
+      <div class="tab-panel" data-panel-group="repro" id="repro-mqar">
+        <div class="card">
+          <div class="figure-frame">
+            <img src="assets/exp_ablation_curves.png" alt="Validation accuracy and training loss convergence curves across five parameter-matched 792K models on Noisy-MQAR" />
+            <div class="figure-caption">
+              <strong>Figure 6 (792K Synthetic Control):</strong> Five parameter-matched 4-layer models (~792K, d=128) trained for 1,200 steps on Zoology-style Noisy-MQAR (L=128, K=10), including two extended ablations (unscaled heads and direct scalar &lambda;).
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="acad-table">
+              <thead>
+                <tr>
+                  <th>792K Control Variant (4L, d=128, 1200 steps)</th>
+                  <th>Params</th>
+                  <th>Val Acc (L=128, K=10) &uarr;</th>
+                  <th>Final Loss &darr;</th>
                   <th>Role / Finding</th>
                 </tr>
               </thead>
@@ -438,106 +726,77 @@
                   <td>Parameter-matched baseline</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td>DIFF Transformer (Full, Eq. 1–3)</td>
+                  <td>DIFF Transformer (Full, Eq. 1&ndash;3)</td>
                   <td>792,448</td>
-                  <td class="tag-good">29.8% (+18.9% / 2.73×)</td>
+                  <td class="tag-good">29.8% (2.73&times;)</td>
                   <td class="tag-good">1.341</td>
-                  <td>Best accuracy and lowest loss</td>
+                  <td>Best accuracy &amp; lowest loss</td>
                 </tr>
                 <tr>
                   <td>DIFF w/o Head-wise GroupNorm</td>
                   <td>792,192</td>
                   <td class="tag-bad">17.6% (&minus;12.2%)</td>
                   <td class="tag-bad">2.540</td>
-                  <td>Reproduces Table 6 degradation</td>
+                  <td>Severe degradation (worse than Std loss)</td>
                 </tr>
                 <tr>
                   <td>DIFF w/o (1 &minus; &lambda;<sub>init</sub>) Scaling [Ext.]</td>
                   <td>792,448</td>
                   <td>29.0% (&minus;0.8%)</td>
                   <td>1.336</td>
-                  <td><strong>Extended:</strong> tests Appendix G</td>
+                  <td>Mild impact at 4L (&lambda;<sub>init</sub> &le; 0.56)</td>
                 </tr>
                 <tr>
                   <td>DIFF Direct Scalar &lambda; (w/o Eq. 2) [Ext.]</td>
                   <td>791,940</td>
                   <td>29.7% (&minus;0.1%)</td>
                   <td>1.356</td>
-                  <td><strong>Extended:</strong> tests Eq. (2) form</td>
+                  <td>Negligible impact at shallow depth</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div class="insight-callout">
-            <strong>Ablation analysis:</strong>
-            (1) Across multi-needle stress tests from K=6 to K=16, DIFF outperforms the standard baseline at every density (<strong>41.2% vs. 10.5%</strong> at K=6; <strong>18.0% vs. 8.1%</strong> at K=16).
-            (2) Removing <code>GroupNorm</code> pushes training loss worse than the standard baseline (2.540 vs. 2.464), matching the trend of Table 6 (3.122 vs. 3.087).
-            (3) In a 4-layer model, dropping <code>(1&minus;&lambda;<sub>init</sub>)</code> or replacing Eq. (2) with a direct scalar &lambda; causes only mild drops (&minus;0.8% / &minus;0.1%) because &lambda;<sub>init</sub> reaches at most 0.56 (~2.3× Jacobian gain), confirming that Appendix G alignment primarily matters at 24–40 layer scale (~5× gain).
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Needle Heatmap -->
-      <div class="tab-panel" data-panel-group="repro" id="repro-heatmap">
-        <div class="card">
-          <div class="figure-frame">
-            <img src="assets/exp_needle_heatmap.png" alt="Length by depth single-needle retrieval heatmaps and multi-needle capacity scaling comparing Standard and DIFF Transformer" />
-            <div class="figure-caption">
-              <strong>Figure 3 (Reproduction):</strong> (a, b) Zero-shot retrieval accuracy across sequence lengths L&isin;{64, 96, 128, 192} (L=192 extrapolates beyond training length 128) and depths 10%–90%; (c) multi-needle capacity scaling for K&isin;{6, 8, 10, 12, 16}.
+          <div class="two-col" style="margin-top:1.25rem;">
+            <div class="figure-frame" style="margin-bottom:0;">
+              <img src="assets/exp_needle_heatmap.png" alt="Length by depth single-needle retrieval heatmaps and multi-needle capacity scaling comparing Standard and DIFF Transformer" />
+              <div class="figure-caption"><strong>Figure 7:</strong> 792K length&times;depth retrieval heatmap &amp; K=6&ndash;16 multi-needle scaling.</div>
+            </div>
+            <div class="figure-frame" style="margin-bottom:0;">
+              <img src="assets/exp_outliers_quant.png" alt="792K attention logit outlier statistics and dynamic absmax quantization accuracy" />
+              <div class="figure-caption"><strong>Figure 8:</strong> 792K logit outliers (128.1 &rarr; 45.1, 2.84&times;&darr;) &amp; INT4 accuracy (29.49%).</div>
             </div>
           </div>
 
-          <div class="insight-callout">
-            <strong>Depth degradation behavior:</strong> Standard Transformer collapses near the 90% depth position (<strong>0.9% / 1.7% / 3.3%</strong> at L=64/96/128), whereas DIFF maintains balanced accuracy across all depths (<strong>10.6% / 12.7% / 13.1%</strong>) and achieves <strong>15.2% vs. 6.9%</strong> at 50% depth when extrapolating to L=192.
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 3: Outliers & Quantization -->
-      <div class="tab-panel" data-panel-group="repro" id="repro-outliers">
-        <div class="card">
-          <div class="figure-frame">
-            <img src="assets/exp_outliers_quant.png" alt="Attention logit outlier statistics and dynamic absmax quantization robustness curves comparing Standard and DIFF Transformer" />
-            <div class="figure-caption">
-              <strong>Figure 4 (Reproduction):</strong> (a) Top-1/10/100 and median absolute attention logits; (b) retrieval accuracy under dynamic absmax quantization of attention logits (FP32 &rarr; INT8 &rarr; INT6 &rarr; INT4), following Fig. 8 of the paper.
-            </div>
-          </div>
-
-          <div class="table-wrap">
+          <div class="table-wrap" style="margin-top:1.35rem;">
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>Activation Metric (Noisy-MQAR Reproduction)</th>
-                  <th>Standard Transformer</th>
-                  <th>DIFF Transformer</th>
-                  <th>Reduction / Retention</th>
+                  <th>Cross-Scale Synthesis Dimension</th>
+                  <th>4L / 792K Synthetic Noisy-MQAR</th>
+                  <th>12L / 125M FineWeb-Edu Natural Language</th>
                 </tr>
               </thead>
               <tbody>
-                <tr class="row-highlight">
-                  <td>Attention Logits — Top-1 Extreme ↓</td>
-                  <td>128.10</td>
-                  <td class="tag-good">45.06</td>
-                  <td class="tag-good">2.84× ↓</td>
+                <tr>
+                  <td>Primary Recall / AR-Hit Benefit</td>
+                  <td>+18.9% accuracy (29.8% vs. 10.9%, 2.73&times;)</td>
+                  <td>&minus;0.048 NLL AR-Hit; &minus;1.70 NLL Passkey; +30% Answer Attn</td>
                 </tr>
                 <tr>
-                  <td>Attention Logits — Top-10 / Top-100 ↓</td>
-                  <td>118.71 / 106.66</td>
-                  <td>44.58 / 43.89</td>
-                  <td>2.66× / 2.43× ↓</td>
+                  <td>Removing Head-wise GroupNorm</td>
+                  <td>&minus;12.2% acc, loss 2.540 (&gt; Std 2.464)</td>
+                  <td>AR-Hit 1.554 (+0.095), Logit Top-1 jumps 30.5 &rarr; 51.5</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td>Hidden States — Top-1 Extreme ↓</td>
-                  <td>17.80</td>
-                  <td class="tag-good">10.46</td>
-                  <td class="tag-good">1.70× ↓</td>
+                  <td>Removing (1 &minus; &lambda;<sub>init</sub>) Scaling</td>
+                  <td>Only &minus;0.8% acc (&lambda;<sub>init</sub> &le; 0.56, ~2.3&times; gain)</td>
+                  <td class="tag-bad">+1.65 PPL (42.78 &rarr; 44.43), high grad norms (~4.5&times; gain)</td>
                 </tr>
                 <tr>
-                  <td>INT4 Attention Logits Quantized Accuracy (vs. FP32) ↑</td>
-                  <td>10.95% (FP32: 11.05%)</td>
-                  <td class="tag-good">29.49% (FP32: 29.97%)</td>
-                  <td>&minus;0.48% drop</td>
+                  <td>Top-1 Logit / Hidden Outlier Drop</td>
+                  <td>Logit 2.84&times;&darr; (128.1&rarr;45.1) / Hidden 1.70&times;&darr;</td>
+                  <td>Logit 1.57&times;&darr; (47.8&rarr;30.5) / Hidden 1.47&times;&darr; (17.3&rarr;11.8)</td>
                 </tr>
               </tbody>
             </table>
@@ -547,229 +806,8 @@
     </div>
   </section>
 
-  <!-- ==================== Section 5: Official Paper Benchmarks Explorer ==================== -->
-  <section id="benchmarks" class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-kicker">Official Paper Results (3B – 13B Scale)</span>
-        <h2 class="section-title">Summary of Official Benchmarks</h2>
-        <p class="section-desc">
-          Key results verified directly from <code>arXiv:2410.05258v2</code> (ICLR 2025), organized by evaluation dimension for side-by-side comparison with the small-scale controlled reproduction above.
-        </p>
-      </div>
-
-      <div class="tab-bar" role="tablist" aria-label="Official benchmark dimension tabs">
-        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-group="bench" data-tab="bench-lm">Language Modeling &amp; Scaling</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-long">64K Retrieval &amp; SNR</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-icl">ICL / Hallucination / Quant</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-math">v2 Math Reasoning</button>
-      </div>
-
-      <!-- Bench 1: LM & Scaling -->
-      <div class="tab-panel active" data-panel-group="bench" id="bench-lm">
-        <div class="card">
-          <div class="table-wrap">
-            <table class="acad-table">
-              <thead>
-                <tr>
-                  <th>3B Pre-Trained Models (Table 1 &amp; Table 8)</th>
-                  <th>ARC-C</th>
-                  <th>ARC-E</th>
-                  <th>BoolQ</th>
-                  <th>HellaSwag</th>
-                  <th>OBQA</th>
-                  <th>PIQA</th>
-                  <th>WinoGrande</th>
-                  <th>Avg ↑</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>StableLM-base-alpha-3B-v2 (1T, 0-shot)</td>
-                  <td>32.4</td>
-                  <td>67.3</td>
-                  <td>64.6</td>
-                  <td>68.6</td>
-                  <td>26.4</td>
-                  <td>76.0</td>
-                  <td>62.1</td>
-                  <td>56.8</td>
-                </tr>
-                <tr>
-                  <td>OpenLLaMA-3B-v2 (1T, 0-shot)</td>
-                  <td>33.9</td>
-                  <td>67.6</td>
-                  <td>65.7</td>
-                  <td>70.0</td>
-                  <td>26.0</td>
-                  <td>76.7</td>
-                  <td>62.9</td>
-                  <td>57.5</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td>DIFF-3B (1T tokens, 0-shot, Table 1)</td>
-                  <td>37.8</td>
-                  <td>72.9</td>
-                  <td>69.0</td>
-                  <td>71.4</td>
-                  <td>29.0</td>
-                  <td>76.8</td>
-                  <td>67.1</td>
-                  <td class="tag-good">60.6 (+3.1)</td>
-                </tr>
-                <tr>
-                  <td>Transformer-3B vs. DIFF-3B (350B matched, Table 8)</td>
-                  <td colspan="7" style="text-align:center;">Identical data and hyperparameters: 0-shot <strong>56.2 vs. 55.4</strong> · 5-shot <strong>58.0 vs. 56.4</strong></td>
-                  <td class="tag-good">+0.8 / +1.6</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p style="font-size:0.85rem; color:var(--ink-secondary); margin:0.9rem 0 0;">
-            <strong>Scaling Law (Fig. 3):</strong> A 6.8B DIFF model matches the validation loss of an 11B standard Transformer (<strong>62.2%</strong> parameters); trained for 160B tokens, DIFF matches a standard Transformer trained for 251B tokens (<strong>63.7%</strong> compute).
-          </p>
-        </div>
-      </div>
-
-      <!-- Bench 2: 64K Retrieval & SNR -->
-      <div class="tab-panel" data-panel-group="bench" id="bench-long">
-        <div class="card">
-          <div class="table-wrap">
-            <table class="acad-table">
-              <thead>
-                <tr>
-                  <th>Key Information Retrieval &amp; Attention Allocation (Table 2, 3, Fig. 5)</th>
-                  <th>Standard Transformer</th>
-                  <th>DIFF Transformer</th>
-                  <th>Relative Change</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>4K Multi-Needle Retrieval (<i>N</i>=6, <i>R</i>=2, Table 2)</td>
-                  <td>0.55</td>
-                  <td class="tag-good">0.85</td>
-                  <td class="tag-good">+30%</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td>64K Context Average Accuracy (<i>N</i>=8, <i>R</i>=1, Fig. 5)</td>
-                  <td>0.52</td>
-                  <td class="tag-good">0.86</td>
-                  <td class="tag-good">+34%</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td>64K Peak Gain at 25% Depth (Fig. 5)</td>
-                  <td>0.12</td>
-                  <td class="tag-good">0.88</td>
-                  <td class="tag-good">+76%</td>
-                </tr>
-                <tr>
-                  <td>Attention Score on Answer Span (0%–100% depth, Table 3) ↑</td>
-                  <td>0.03 – 0.09</td>
-                  <td class="tag-good">0.27 – 0.40</td>
-                  <td class="tag-good">~4.5–9× ↑</td>
-                </tr>
-                <tr>
-                  <td>Attention Score on Noise Context (0%–100% depth, Table 3) ↓</td>
-                  <td class="tag-bad">0.49 – 0.54</td>
-                  <td class="tag-good">0.01 – 0.02</td>
-                  <td class="tag-good">~25–50× ↓</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bench 3: ICL, Hallucination & Quantization -->
-      <div class="tab-panel" data-panel-group="bench" id="bench-icl">
-        <div class="card">
-          <div class="table-wrap">
-            <table class="acad-table">
-              <thead>
-                <tr>
-                  <th>Robustness, Faithfulness &amp; Quantization (Fig. 6–8, Table 4–5)</th>
-                  <th>Standard Transformer</th>
-                  <th>DIFF Transformer</th>
-                  <th>Key Takeaway</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Many-Shot ICL Gain (TREC / TREC-fine / Banking-77 / Clinic-150)</td>
-                  <td>Baseline</td>
-                  <td class="tag-good">+18.0% / +21.6% / +10.4% / +5.2%</td>
-                  <td>Higher accuracy with long prompts</td>
-                </tr>
-                <tr>
-                  <td>TREC Permutation Sensitivity Gap (Random / Alternating, Fig. 7) ↓</td>
-                  <td class="tag-bad">19.0% / 56.7%</td>
-                  <td class="tag-good">4.0% / 13.4%</td>
-                  <td>&gt;75% variance reduction</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td>Summarization Faithfulness (GPT-4o: XSum / CNN-DM / MultiNews, Table 4) ↑</td>
-                  <td>0.44 / 0.32 / 0.42</td>
-                  <td class="tag-good">0.53 / 0.41 / 0.61</td>
-                  <td>Lower hallucination rate</td>
-                </tr>
-                <tr>
-                  <td>Document QA Faithfulness (Qasper / HotpotQA / 2WikiMQA, Table 4) ↑</td>
-                  <td>0.28 / 0.36 / 0.29</td>
-                  <td class="tag-good">0.39 / 0.46 / 0.36</td>
-                  <td>Sharper focus on evidence</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td>Top-1 Activation Outliers (Attn Logits / Hidden States, Table 5) ↓</td>
-                  <td>318.0 / 3608.6</td>
-                  <td class="tag-good">38.8 / 1688.2</td>
-                  <td>Logits 8.2× lower; 4-bit ≈ 6-bit Std</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bench 4: v2 Math Reasoning -->
-      <div class="tab-panel" data-panel-group="bench" id="bench-math">
-        <div class="card">
-          <div class="table-wrap">
-            <table class="acad-table">
-              <thead>
-                <tr>
-                  <th>v2 Addition: Long Chain-of-Thought Math Reasoning (Appendix C, Fig. 10)</th>
-                  <th>Standard Transformer</th>
-                  <th>DIFF Transformer</th>
-                  <th>Difference</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="row-highlight">
-                  <td>Average Accuracy Across 8 Math Benchmarks ↑</td>
-                  <td>43.3%</td>
-                  <td class="tag-good">50.8%</td>
-                  <td class="tag-good">+7.5%</td>
-                </tr>
-                <tr>
-                  <td>Mean Reasoning Chain Length (Tokens) ↓</td>
-                  <td>6,913</td>
-                  <td class="tag-good">6,144</td>
-                  <td class="tag-good">&minus;11.1% shorter</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p style="font-size:0.85rem; color:var(--ink-secondary); margin:0.9rem 0 0;">
-            <strong>Takeaway:</strong> In long chain-of-thought reasoning, intermediate noise accumulates over thousands of tokens. Suppressing irrelevant context yields +7.5% higher accuracy with more concise reasoning traces.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== Section 6: Citation ==================== -->
-  <section id="citation" class="section section-alt">
+  <!-- ==================== Section 5: Citation ==================== -->
+  <section id="citation" class="section">
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Reference</span>
@@ -793,10 +831,10 @@
   <footer class="site-footer">
     <div class="container">
       <p style="margin:0 0 0.45rem;">
-        Original paper by <a href="https://arxiv.org/abs/2410.05258" target="_blank" rel="noopener noreferrer">Tianzhu Ye et al. (ICLR 2025)</a> · Official Code: <a href="https://aka.ms/Diff-Transformer" target="_blank" rel="noopener noreferrer">aka.ms/Diff-Transformer</a>
+        Original paper by <a href="https://arxiv.org/abs/2410.05258" target="_blank" rel="noopener noreferrer">Tianzhu Ye et al. (ICLR 2025)</a> &middot; Official Code: <a href="https://aka.ms/Diff-Transformer" target="_blank" rel="noopener noreferrer">aka.ms/Diff-Transformer</a>
       </p>
       <p style="margin:0;">
-        This page provides an interactive visual walkthrough, gradient-flow analysis, and controlled empirical reproduction complementing the original paper.
+        Independent mechanism walkthrough, interactive diagnostics, and dual-scale empirical reproduction (125M FineWeb-Edu &amp; 792K Noisy-MQAR).
       </p>
     </div>
   </footer>
