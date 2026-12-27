@@ -30,7 +30,7 @@ def set_seed(seed: int = 42):
         torch.cuda.manual_seed_all(seed)
 
 
-# ==================== 1. 模型基础组件 ====================
+# ==================== 1. Core Model Components ====================
 class RMSNorm(nn.Module):
     def __init__(self, dim: int, eps: float = 1e-6, elementwise_affine: bool = True):
         super().__init__()
@@ -79,7 +79,7 @@ def quantize_absmax_dynamic(x: torch.Tensor, bits: int) -> torch.Tensor:
     return torch.clamp(torch.round(x / scale), -qmax, qmax) * scale
 
 
-# ==================== 2. Attention 模块 ====================
+# ==================== 2. Attention Modules ====================
 class StandardAttention(nn.Module):
     def __init__(self, d_model: int, num_heads: int):
         super().__init__()
@@ -244,7 +244,7 @@ class MiniLM(nn.Module):
         return self.head(self.norm(x)), hidden_abs
 
 
-# ==================== 3. 高速向量化 Noisy-MQAR 基准 ====================
+# ==================== 3. Vectorized Noisy-MQAR Benchmark ====================
 # Vocab (96): 0=<BOS>, 1=<SEP>, 2..25=24 Keys, 26..49=24 Values, 50..95=46 Distractor/Noise tokens
 BOS_ID, SEP_ID = 0, 1
 KEY_START, NUM_KEYS = 2, 24

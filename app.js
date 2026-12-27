@@ -1,11 +1,11 @@
 /* ==========================================================================
    Differential Transformer (ICLR 2025) — Interactive Project Page Logic
    Handles:
-     1. HD Demo Video chapter seeking & active highlight
-     2. Interactive Lab 01: Differential Attention Denoising Sandbox (Synthetic + Measured Model Trace)
+     1. Walkthrough video chapter seeking & active highlight
+     2. Interactive Lab 01: Differential Attention Denoising Sandbox (Synthetic + Measured Trace)
      3. Interactive Lab 02: Layer Depth l & Appendix G Gradient-Flow Alignment Plot
      4. Interactive Lab 03: Parameter Match & FlashDiffAttn Kernel Switcher
-     5. Tab groups (Reproduction & Official Benchmarks) + BibTeX Copy + Nav Spy
+     5. Tab groups (Reproduction & Official Benchmarks) + BibTeX Copy
    ========================================================================== */
 
 (() => {
@@ -50,7 +50,7 @@
       }
     })
     .catch(() => {
-      // Silently rely on EMBEDDED_REAL_TRACE when opened via file://
+      // Fall back to EMBEDDED_REAL_TRACE when opened via file://
     });
 
   /* ==================== 1. Video Chapter Controls ==================== */
@@ -104,7 +104,6 @@
     if (mode === "real") {
       const a1 = realTrace.a1_row;
       const a2 = realTrace.a2_row;
-      // Highlight the dominant retrieved peak in A1 (token 33) as primary signal
       let peakIdx = 0;
       for (let i = 1; i < a1.length; i++) {
         if (a1[i] > a1[peakIdx]) peakIdx = i;
@@ -115,7 +114,7 @@
         a2,
         targets: [peakIdx],
         labels,
-        titleTag: "复现模型真实注意力轨迹 (Layer 1 Head 0, learned λ = 0.7145)"
+        titleTag: "Trained Model Trace (Layer 1, Head 0, learned λ = 0.7145)"
       };
     }
 
@@ -135,14 +134,13 @@
       const isTarget = targets.includes(i);
       const commonNoise = baseNoiseProfile[i] * (0.75 + 1.15 * noiseLevel);
       const signalBoost = isTarget ? (mode === "multi" ? 1.85 : 2.15) : 0.0;
-      // A1 captures signal + common-mode noise + <BOS> sink; A2 captures common-mode noise + <BOS> sink
       logits1.push(commonNoise + signalBoost);
       logits2.push(commonNoise + (isBos ? 0.22 : 0.0) - (isTarget ? 1.65 : 0.0));
     }
 
     const labels = Array.from({ length: N }, (_, i) => {
       if (i === 0) return "<BOS>";
-      if (targets.includes(i)) return mode === "multi" ? `Needle` : `Target`;
+      if (targets.includes(i)) return mode === "multi" ? "Needle" : "Target";
       return `${i}`;
     });
 
@@ -151,7 +149,7 @@
       a2: softmax(logits2),
       targets,
       labels,
-      titleTag: mode === "multi" ? "合成多针检索 (K=2)" : "合成单针检索 (含 <BOS> 汇点)"
+      titleTag: mode === "multi" ? "Synthetic Multi-Needle Retrieval (K=2)" : "Synthetic Single-Needle Retrieval"
     };
   }
 
@@ -172,16 +170,15 @@
     const noise = parseFloat(noiseSlider.value);
 
     lambdaVal.textContent = lam.toFixed(2);
-    noiseVal.textContent = mode === "real" ? "实测固定" : noise.toFixed(2);
+    noiseVal.textContent = mode === "real" ? "Fixed (Measured)" : noise.toFixed(2);
     noiseSlider.disabled = mode === "real";
-    scenarioBadge.textContent = mode === "real" ? "实训模型轨迹" : "合成压力测试";
+    scenarioBadge.textContent = mode === "real" ? "Trained Trace" : "Synthetic Test";
 
     const data = buildScenarioData(mode, noise);
     const { a1, a2, targets, labels } = data;
     const N = a1.length;
     const diff = a1.map((v, i) => v - lam * a2[i]);
 
-    // Compute metrics
     let sigDiff = 0;
     let noiseDiff = 0;
     let sigBase = 0;
@@ -205,19 +202,18 @@
     mSnr.textContent = `${snrDiff.toFixed(2)}× (${snrDb >= 0 ? "+" : ""}${snrDb.toFixed(1)} dB)`;
     mBaseSnr.textContent = `${snrBase.toFixed(2)}× (${baseDb >= 0 ? "+" : ""}${baseDb.toFixed(1)} dB)`;
 
-    // Update insight callout dynamically
     if (mode === "real") {
       sandboxInsight.innerHTML =
-        `<strong>实训模型轨迹说明（Layer 1 Head 0）：</strong>该层收敛后的差分系数为 <strong>&lambda; = ${realTrace.learned_lambda.toFixed(4)}</strong>（当前滑块 &lambda; = ${lam.toFixed(2)}）。第一路 <i>A</i><sub>1</sub> 在关键信息位形成主峰，第二路 <i>A</i><sub>2</sub> 捕获相邻干扰 Token（如 T24、T34）并在 <i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub> 中将其拉至负值抵消（注：上方 SNR 按背景权重 <i>L</i><sub>1</sub> 绝对值计算，负瓣同样计入背景能量）。`;
+        `<strong>Trained Model Trace (Layer 1, Head 0):</strong> The converged cancellation scalar for this layer is <strong>&lambda; = ${realTrace.learned_lambda.toFixed(4)}</strong> (slider at &lambda; = ${lam.toFixed(2)}). Map <i>A</i><sub>1</sub> places a sharp peak on the retrieved position while <i>A</i><sub>2</sub> targets neighboring distractors (e.g., T24, T34) and drives them negative in <i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub> (note: the SNR metric sums background L1 magnitude, so negative cancellation lobes are counted inside background energy).`;
     } else if (lam < 0.12) {
       sandboxInsight.innerHTML =
-        `<strong>退化状态（&lambda; = ${lam.toFixed(2)}）：</strong>当前近似等价于标准 Softmax 注意力，大量概率质量分布在句首 <code>&lt;BOS&gt;</code> 汇点与背景 Token 上，背景噪声总能量为 <strong>${(noiseDiff * 100).toFixed(1)}%</strong>。向右拖动 &lambda; 可观察共模抵消过程。`;
+        `<strong>Standard Softmax Regime (&lambda; = ${lam.toFixed(2)}):</strong> Differential Attention approximately reduces to standard softmax, leaving <strong>${(noiseDiff * 100).toFixed(1)}%</strong> of probability mass on the <code>&lt;BOS&gt;</code> sink and background tokens. Increase &lambda; to observe common-mode cancellation.`;
     } else if (lam <= 1.02) {
       sandboxInsight.innerHTML =
-        `<strong>差分去噪区间（&lambda; = ${lam.toFixed(2)}）：</strong>相比标准 Softmax，背景噪声能量由 <strong>${(noiseBase * 100).toFixed(1)}%</strong> 降至 <strong>${(noiseDiff * 100).toFixed(1)}%</strong>，信噪比提升至 <strong>${(snrDiff / Math.max(snrBase, 1e-5)).toFixed(1)}×</strong>，目标 Token 保持正峰，<code>&lt;BOS&gt;</code> 汇点被有效压低。`;
+        `<strong>Active Noise Cancellation (&lambda; = ${lam.toFixed(2)}):</strong> Compared with standard softmax, background L1 energy drops from <strong>${(noiseBase * 100).toFixed(1)}%</strong> to <strong>${(noiseDiff * 100).toFixed(1)}%</strong>, improving SNR by <strong>${(snrDiff / Math.max(snrBase, 1e-5)).toFixed(1)}×</strong> while preserving target peaks and suppressing the <code>&lt;BOS&gt;</code> sink.`;
     } else {
       sandboxInsight.innerHTML =
-        `<strong>过减区间（&lambda; = ${lam.toFixed(2)} &gt; 1.0）：</strong>差分系数过大导致背景位置出现较深负瓣，噪声绝对能量 <i>L</i><sub>1</sub> 重新上升。原论文通过 Eq. (2) 的层内共享重参数化使模型自适应收敛到合适区间。`;
+        `<strong>Over-Subtraction Regime (&lambda; = ${lam.toFixed(2)} &gt; 1.0):</strong> An overly large &lambda; introduces deep negative lobes across background tokens, causing L1 noise energy to rise again. The reparameterization in Eq. (2) allows each layer to learn an appropriate &lambda; automatically.`;
     }
 
     // Clear canvas
@@ -234,10 +230,9 @@
     const maxTop = Math.max(0.25, ...a1, ...a2.map((v) => v * lam)) * 1.15;
 
     ctx.fillStyle = "#181c24";
-    ctx.font = "600 12.5px 'Segoe UI', Arial, 'Microsoft YaHei', sans-serif";
-    ctx.fillText(`上：成对 Softmax 分布对比 — A₁（标准注意力，红褐） vs. λ·A₂（共模噪声估计，灰蓝）`, padL, 20);
+    ctx.font = "600 12.5px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("Top: Paired Softmax Distributions — A₁ (Standard, terracotta) vs. λ·A₂ (Noise Estimate, slate)", padL, 20);
 
-    // Grid lines top
     ctx.strokeStyle = "#e8ecf2";
     ctx.lineWidth = 1;
     for (let g = 0; g <= 3; g++) {
@@ -260,11 +255,9 @@
       const h1 = (a1[i] / maxTop) * topH;
       const h2 = ((lam * a2[i]) / maxTop) * topH;
 
-      // A1 bar
       ctx.fillStyle = targets.includes(i) ? "#2e7d5b" : "#b84a39";
       ctx.fillRect(cx - barW - 1, topY + topH - h1, barW, h1);
 
-      // lambda * A2 bar
       ctx.fillStyle = "#8aa2be";
       ctx.fillRect(cx + 1, topY + topH - h2, barW, h2);
     }
@@ -278,10 +271,9 @@
     const zeroY = botY + (maxPos / totalSpan) * botH;
 
     ctx.fillStyle = "#181c24";
-    ctx.font = "600 12.5px 'Segoe UI', Arial, 'Microsoft YaHei', sans-serif";
-    ctx.fillText(`下：差分注意力输出 A_diff = A₁ − λ·A₂（深蓝/绿色为净信号，浅红褐为负权重噪声抵消）`, padL, 222);
+    ctx.font = "600 12.5px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("Bottom: Differential Attention Output A_diff = A₁ − λ·A₂ (signal in green/blue, negative cancellation in light red)", padL, 222);
 
-    // Horizontal grid & zero axis
     ctx.strokeStyle = "#eef1f6";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -301,7 +293,7 @@
     ctx.fillStyle = "#6e7781";
     ctx.font = "11px Consolas, monospace";
     ctx.fillText(`+${maxPos.toFixed(2)}`, 8, botY + 8);
-    ctx.fillText(` 0.00`, 10, zeroY + 4);
+    ctx.fillText(" 0.00", 10, zeroY + 4);
     ctx.fillText(`-${maxNeg.toFixed(2)}`, 8, botY + botH + 2);
 
     const diffBarW = Math.max(4, slotW * 0.62);
@@ -317,7 +309,6 @@
         ctx.fillRect(cx - diffBarW / 2, zeroY, diffBarW, bh);
       }
 
-      // X-axis sparse labels (avoid crowding ticks directly adjacent to Target/Needle)
       const nearTarget = targets.some((t) => Math.abs(i - t) === 1);
       const showLabel = i === 0 || targets.includes(i) || (!nearTarget && (i % (N > 30 ? 4 : 3) === 0 || i === N - 1));
       if (showLabel) {
@@ -388,10 +379,9 @@
     const plotH = cssH - padT - padB;
 
     ctx.fillStyle = "#181c24";
-    ctx.font = "600 12.5px 'Segoe UI', Arial, 'Microsoft YaHei', sans-serif";
-    ctx.fillText("层深度调度曲线：λ_init(l) 与梯度缩放因子 (1 − λ_init)", padL, 22);
+    ctx.font = "600 12.5px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("Layer Depth Schedule: λ_init(l) and Gradient Scale (1 − λ_init)", padL, 22);
 
-    // Grid
     ctx.strokeStyle = "#e8ecf2";
     ctx.lineWidth = 1;
     for (let g = 0; g <= 5; g++) {
@@ -435,7 +425,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Active layer vertical marker
     const curX = xOf(curL);
     ctx.strokeStyle = "rgba(184, 74, 57, 0.45)";
     ctx.lineWidth = 1.4;
@@ -444,7 +433,6 @@
     ctx.lineTo(curX, padT + plotH);
     ctx.stroke();
 
-    // Active dots
     const drawDot = (x, y, color) => {
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
@@ -458,7 +446,6 @@
     drawDot(curX, yOf(lamI), "#1d4e89");
     drawDot(curX, yOf(scale), "#b8731b");
 
-    // X-axis ticks
     ctx.fillStyle = "#6e7781";
     ctx.font = "11px Consolas, monospace";
     ctx.textAlign = "center";
@@ -467,7 +454,6 @@
     });
     ctx.textAlign = "left";
 
-    // Legend
     ctx.fillStyle = "#1d4e89";
     ctx.fillRect(padL + 8, padT + plotH - 36, 14, 3);
     ctx.fillStyle = "#181c24";
@@ -487,9 +473,9 @@
   const kernelDetail = document.getElementById("kernelDetail");
 
   const KERNEL_INFO = {
-    std: "<strong>当前选中 — Standard MHA (FlashAttention-2)：</strong>每层投影参数 4<i>d</i><sub>model</sub><sup>2</sup>，单次融合内核完成注意力计算。虽拥有最高硬件吞吐（基准 1.00×），但缺乏共模噪声抵消机制，在长上下文检索与 4-bit 量化下明显劣于 DIFF Transformer。",
-    diff1: "<strong>当前选中 — FlashDiffAttn_1（异维算子 / 定制内核，原论文 Appendix A 实测方案）：</strong>适用于支持 Q/K 与 V 不同维度的算子（如 <code>xformers</code> 或作者基于 FlashAttention-2 修改开源的 <code>customized-flash-attention</code>，<code>aka.ms/flash-diff</code>）。仅调用 2 次 <code>flash_attn</code> 且无需拆分 <i>V</i>；在 13B-2K 规模下训练吞吐仅降 <strong>6%</strong>、预填充仅降 <strong>5%</strong>。",
-    diff2: "<strong>当前选中 — FlashDiffAttn_2（官方标准 FlashAttention-2，零自定义内核）：</strong>适用于不支持 Q/K 与 V 维度不同的官方 <code>flash-attention</code> 包。将 <i>V</i> 拆分为 [<i>V</i><sub>1</sub>, <i>V</i><sub>2</sub>] 后执行 4 次标准 <code>flash_attn</code> 调用再拼接相减，无需编译自定义内核即可直接落地。"
+    std: "<strong>Selected — Standard MHA (FlashAttention-2):</strong> Each layer holds 4<i>d</i><sub>model</sub><sup>2</sup> projection parameters and invokes a single fused attention kernel. It serves as the 1.00× throughput baseline without differential noise cancellation.",
+    diff1: "<strong>Selected — FlashDiffAttn_1 (Paper Appendix A Benchmark):</strong> Designed for libraries supporting different Q/K and V head dimensions (e.g., <code>xformers</code> or the authors' <code>customized-flash-attention</code> at <code>aka.ms/flash-diff</code>). Requires only 2 <code>flash_attn</code> calls without splitting <i>V</i>, with 13B-2K throughput down only <strong>6%</strong> in training and <strong>5%</strong> in prefill.",
+    diff2: "<strong>Selected — FlashDiffAttn_2 (Standard FlashAttention-2, No Custom Kernel):</strong> Designed for official <code>flash-attention</code> packages that require matching Q/K/V head dimensions. Splits <i>V</i> into [<i>V</i><sub>1</sub>, <i>V</i><sub>2</sub>], performs 4 standard <code>flash_attn</code> calls, and concatenates before subtracting—deployable without compiling custom kernels."
   };
 
   kernelCards.forEach((card) => {

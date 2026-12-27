@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Differential Transformer (ICLR 2025) — Method Deep-Dive & Empirical Reproduction</title>
-  <meta name="description" content="Academic Project Page for Differential Transformer (ICLR 2025, arXiv:2410.05258): interactive differential denoising lab, gradient-flow analysis, mechanism animation, and controlled empirical reproduction." />
+  <title>Differential Transformer (ICLR 2025) — Method Deep-Dive &amp; Empirical Reproduction</title>
+  <meta name="description" content="Project page for Differential Transformer (ICLR 2025, arXiv:2410.05258): interactive differential denoising lab, gradient-flow analysis, mechanism animation, and controlled empirical reproduction." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312345b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='bold' fill='%23ffffff'%3E%CE%94%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -18,11 +18,11 @@
         <span class="brand-pill">ICLR 2025</span>
       </a>
       <div class="nav-links">
-        <a href="#video">演示视频</a>
-        <a href="#sandbox">交互去噪沙盒</a>
-        <a href="#method">方法深度解析</a>
-        <a href="#reproduction">实测复现与消融</a>
-        <a href="#benchmarks">官方基准总览</a>
+        <a href="#video">Walkthrough</a>
+        <a href="#sandbox">Denoising Lab</a>
+        <a href="#method">Method</a>
+        <a href="#reproduction">Reproduction</a>
+        <a href="#benchmarks">Benchmarks</a>
         <a href="#citation">BibTeX</a>
       </div>
     </div>
@@ -38,7 +38,7 @@
 
       <h1 class="hero-title">Differential Transformer</h1>
       <p class="hero-subtitle">
-        通过计算两组 Softmax 注意力图的差值抵消上下文共模噪声。本页面围绕论文核心方法提供原理动画、交互实验与受控复现消融结果。
+        Canceling common-mode attention noise via the difference between two separate softmax attention maps. This page supplements the paper with an animated walkthrough, interactive diagnostics, and controlled empirical ablations.
       </p>
 
       <div class="authors" aria-label="Paper Authors">
@@ -84,36 +84,36 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-val">~65%</div>
-          <div class="kpi-label">Scaling Law 效率（论文 Fig. 3）</div>
-          <div class="kpi-sub">达到同等语言建模损失仅需约 65% 模型参数或训练 Token 量</div>
+          <div class="kpi-label">Scaling Efficiency (Fig. 3)</div>
+          <div class="kpi-sub">Matches standard Transformer LM loss with ~65% model size or tokens</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val accent-green">+76%</div>
-          <div class="kpi-label">64K 检索峰值增益 (Fig. 5)</div>
-          <div class="kpi-sub">64K 长度 25% 深度多针检索：DIFF 88% vs Transformer 12%</div>
+          <div class="kpi-label">64K Retrieval Peak (Fig. 5)</div>
+          <div class="kpi-sub">Multi-needle accuracy at 25% depth: DIFF 88% vs. Transformer 12%</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val">2.73×</div>
-          <div class="kpi-label">受控复现准确率提升 (MQAR)</div>
-          <div class="kpi-sub">~792K 参数对齐 Noisy-MQAR：DIFF 29.8% vs Std 10.9%</div>
+          <div class="kpi-label">Controlled Recall Gain (MQAR)</div>
+          <div class="kpi-sub">~792K param-matched Noisy-MQAR: DIFF 29.8% vs. Std 10.9%</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val accent-amber">2.84× ↓</div>
-          <div class="kpi-label">复现注意力离群值压制</div>
-          <div class="kpi-sub">Attention Logits Top-1 从 128.1 降至 45.1（复现 Table 5）</div>
+          <div class="kpi-label">Outlier Suppression (Repro)</div>
+          <div class="kpi-sub">Top-1 attention logit drops from 128.1 to 45.1 (cf. Table 5)</div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- ==================== Section 1: Original Demo Video ==================== -->
+  <!-- ==================== Section 1: Animated Walkthrough Video ==================== -->
   <section id="video" class="section">
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Animated Walkthrough</span>
-        <h2 class="section-title">原理演示动画：差分注意力如何消除上下文噪声</h2>
+        <h2 class="section-title">How Differential Attention Eliminates Context Noise</h2>
         <p class="section-desc">
-          以具体长句问答检索为例，分三幕直观展示标准 Softmax 为何被 &lt;BOS&gt; 汇点与无关词分散注意力、双路投影 <i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub> 如何实时抵消共模噪声，以及因果注意力热力图的前后稀疏化对比。
+          Using a concrete key-value query example, this three-act animation illustrates why standard softmax wastes mass on &lt;BOS&gt; sinks and irrelevant tokens, how dual-map subtraction <i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub> cancels noise in real time, and how the full causal attention matrix becomes sparse.
         </p>
       </div>
 
@@ -121,21 +121,21 @@
         <div class="video-wrapper">
           <video id="demoVideo" controls preload="metadata" playsinline>
             <source src="assets/diff_attn_demo.mp4" type="video/mp4" />
-            您的浏览器暂不支持 HTML5 视频播放，请直接查看 <code>assets/diff_attn_demo.mp4</code>。
+            Your browser does not support HTML5 video playback. See <code>assets/diff_attn_demo.mp4</code> directly.
           </video>
         </div>
 
         <div class="video-chapters">
-          <div class="chapter-pills" role="group" aria-label="视频章节快捷跳转">
-            <button class="chip-btn active" type="button" data-seek="0">Act I · 标准注意力为何分心 (0:00)</button>
-            <button class="chip-btn" type="button" data-seek="7.5">Act II · 差分相减实时去噪 (0:08)</button>
-            <button class="chip-btn" type="button" data-seek="17.5">Act III · 注意力矩阵对比与收益 (0:18)</button>
+          <div class="chapter-pills" role="group" aria-label="Video chapter navigation">
+            <button class="chip-btn active" type="button" data-seek="0">Act I · Attention Distraction (0:00)</button>
+            <button class="chip-btn" type="button" data-seek="7.5">Act II · Live Differential Cancellation (0:08)</button>
+            <button class="chip-btn" type="button" data-seek="17.5">Act III · Matrix Sparsity &amp; Gains (0:18)</button>
           </div>
-          <span style="font-size:0.8rem; color:var(--ink-muted);">点击章节按钮可快速定位播放</span>
+          <span style="font-size:0.8rem; color:var(--ink-muted);">Select a chapter to jump directly</span>
         </div>
 
         <p class="video-caption">
-          <strong>图注：</strong>以上下文查询 <code>[Key ?] &rarr; [742]</code> 为例：第一幕展示标准注意力在 &lt;BOS&gt; 与无关背景词上泄露大量权重；第二幕动态演示 <i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub> 逐一抵消干扰弧线并聚焦目标；第三幕对比完整因果注意力热力图的稀疏度差异。
+          <strong>Figure caption:</strong> Illustrated with the context query <code>[Key?] &rarr; [742]</code>. Act I shows standard softmax dispersing mass over the &lt;BOS&gt; sink and haystack tokens; Act II sweeps &lambda; to cancel shared noise arcs via <i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub>; Act III contrasts the resulting 12&times;12 causal attention heatmaps.
         </p>
       </div>
     </div>
@@ -146,9 +146,9 @@
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Interactive Lab 01</span>
-        <h2 class="section-title">交互式差分注意力去噪沙盒</h2>
+        <h2 class="section-title">Differential Attention Denoising Sandbox</h2>
         <p class="section-desc">
-          拖动下方 <strong>&lambda;（差分系数）</strong> 与 <strong>背景噪声强度</strong>，直观对比标准 Softmax 注意力（<i>A</i><sub>1</sub>）与差分注意力（<i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub>）的信噪比、稀疏度与负权重抑制行为，并支持直接加载受控复现模型的真实注意力分布。
+          Adjust <strong>&lambda; (cancellation weight)</strong> and <strong>common-mode noise intensity</strong> to compare standard softmax (<i>A</i><sub>1</sub>) against differential attention (<i>A</i><sub>1</sub> &minus; &lambda;<i>A</i><sub>2</sub>), including signal-to-noise ratio, sparsity, and negative suppression. Switch to Scenario C to inspect a measured attention trace from our trained model.
         </p>
       </div>
 
@@ -156,19 +156,19 @@
         <div class="lab-controls">
           <div class="control-group">
             <label for="scenarioSelect">
-              <span>实验场景模式</span>
-              <span class="control-val" id="scenarioBadge">合成压力测试</span>
+              <span>Scenario Mode</span>
+              <span class="control-val" id="scenarioBadge">Synthetic Test</span>
             </label>
             <select id="scenarioSelect" class="styled-select">
-              <option value="single">场景 A：单针长上下文检索（含 &lt;BOS&gt; 注意力汇点）</option>
-              <option value="multi">场景 B：多针并发检索（K=2 目标 + 强背景干扰）</option>
-              <option value="real">场景 C：复现模型真实注意力轨迹（Layer 1 Head 0）</option>
+              <option value="single">Scenario A: Single-Needle Retrieval (with &lt;BOS&gt; Sink)</option>
+              <option value="multi">Scenario B: Multi-Needle Retrieval (K=2 + Heavy Noise)</option>
+              <option value="real">Scenario C: Trained Model Attention Trace (Layer 1, Head 0)</option>
             </select>
           </div>
 
           <div class="control-group">
             <label for="lambdaSlider">
-              <span>差分系数 &lambda;</span>
+              <span>Cancellation Factor &lambda;</span>
               <span class="control-val" id="lambdaVal">0.75</span>
             </label>
             <input id="lambdaSlider" type="range" min="0.00" max="1.20" step="0.01" value="0.75" />
@@ -176,7 +176,7 @@
 
           <div class="control-group">
             <label for="noiseSlider">
-              <span>背景共模噪声强度</span>
+              <span>Background Noise Strength</span>
               <span class="control-val" id="noiseVal">0.65</span>
             </label>
             <input id="noiseSlider" type="range" min="0.10" max="1.00" step="0.05" value="0.65" />
@@ -185,29 +185,29 @@
 
         <div class="sandbox-metrics">
           <div class="metric-box">
-            <div class="m-title">目标信号净权重（↑）</div>
+            <div class="m-title">Target Signal Weight (↑)</div>
             <div class="m-num" id="mSignal" style="color:var(--success);">--</div>
           </div>
           <div class="metric-box">
-            <div class="m-title">背景噪声总能量 L1（↓）</div>
+            <div class="m-title">Background Noise L1 (↓)</div>
             <div class="m-num" id="mNoise" style="color:var(--danger);">--</div>
           </div>
           <div class="metric-box">
-            <div class="m-title">注意力信噪比 SNR（↑）</div>
+            <div class="m-title">Differential SNR (↑)</div>
             <div class="m-num" id="mSnr" style="color:var(--primary);">--</div>
           </div>
           <div class="metric-box">
-            <div class="m-title">标准 Softmax 基准 SNR</div>
+            <div class="m-title">Standard Softmax SNR</div>
             <div class="m-num" id="mBaseSnr" style="color:var(--ink-muted);">--</div>
           </div>
         </div>
 
         <div class="canvas-panel">
-          <canvas id="sandboxCanvas" width="960" height="440" aria-label="差分注意力去噪交互可视化画布"></canvas>
+          <canvas id="sandboxCanvas" width="960" height="440" aria-label="Interactive differential attention denoising canvas"></canvas>
         </div>
 
         <div class="insight-callout" id="sandboxInsight">
-          <strong>现象说明：</strong>拖动 &lambda; 滑块观察变化。当 &lambda; = 0 时退化为标准 Softmax 注意力；增大 &lambda; 至合适区间后，共模背景噪声与 &lt;BOS&gt; 汇点被成对相减抵消，目标 Token 显著凸显。
+          <strong>Observation:</strong> Drag the &lambda; slider to observe how the output shifts. At &lambda; = 0, Differential Attention reduces to standard softmax; increasing &lambda; cancels shared background noise and flattens the &lt;BOS&gt; sink while preserving target peaks.
         </div>
       </div>
     </div>
@@ -218,21 +218,21 @@
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Method Deep-Dive</span>
-        <h2 class="section-title">方法解析：结构对齐、梯度缩放与实现细节</h2>
+        <h2 class="section-title">Architecture Alignment, Gradient Scaling, and Kernel Trade-Offs</h2>
         <p class="section-desc">
-          围绕参数对齐方式、负权重与离群值抑制、Head-wise GroupNorm 与 (1&minus;&lambda;<sub>init</sub>) 梯度流缩放，以及 FlashDiffAttn 算子开销展开说明。
+          A structured breakdown of exact parameter matching, negative weights and outlier suppression, head-wise GroupNorm with (1&minus;&lambda;<sub>init</sub>) gradient alignment, and FlashDiffAttn throughput characteristics.
         </p>
       </div>
 
       <!-- 3.1 Original SVG Architecture Diagram -->
       <div class="card">
         <h3 style="margin:0 0 0.9rem; font-family:var(--font-serif); font-size:1.3rem;">
-          3.1 架构对比与参数对齐原理（Standard MHA vs. Differential MHA）
+          3.1 Parameter-Matched Comparison (Standard MHA vs. Differential MHA)
         </h3>
         <div class="figure-frame">
-          <img src="assets/arch_comparison.svg" alt="Standard Multi-Head Attention 与 Differential Multi-Head Attention 结构及张量维度对比图" />
+          <img src="assets/arch_comparison.svg" alt="Comparison diagram of Standard Multi-Head Attention and Differential Multi-Head Attention showing parameter-matched tensor shapes" />
           <div class="figure-caption">
-            <strong>图 1（原创矢量图）：</strong>Differential MHA 将头数减半（<i>h</i> &rarr; <i>h</i>/2），同时将每头的 <i>Q</i>, <i>K</i> 拆分为成对投影（<i>Q</i><sub>1</sub>, <i>Q</i><sub>2</sub>, <i>K</i><sub>1</sub>, <i>K</i><sub>2</sub> &isin; &#8477;<sup><i>N</i>&times;<i>d</i></sup>），并将 Value 通道加倍（<i>V</i> &isin; &#8477;<sup><i>N</i>&times;2<i>d</i></sup>），从而使总参数量与主干 FLOPs 与标准 Transformer 严格匹配。
+            <strong>Figure 1:</strong> Differential MHA halves the number of heads (<i>h</i> &rarr; <i>h</i>/2), splits each head's queries and keys into pairs (<i>Q</i><sub>1</sub>, <i>Q</i><sub>2</sub>, <i>K</i><sub>1</sub>, <i>K</i><sub>2</sub> &isin; &#8477;<sup><i>N</i>&times;<i>d</i></sup>), and doubles the value dimension (<i>V</i> &isin; &#8477;<sup><i>N</i>&times;2<i>d</i></sup>), preserving identical parameter count and backbone FLOPs relative to standard Transformer.
           </div>
         </div>
 
@@ -250,15 +250,15 @@
         <ul class="step-list">
           <li>
             <span class="step-num">1</span>
-            <strong>模拟电子学“差分放大器”直觉：</strong>标准 Softmax 强制所有位置权重非负且和为 1，迫使模型将大量“多余概率质量”倾倒在无关背景或 <code>&lt;BOS&gt;</code> 位置形成注意力噪声。差分注意力用第二组 Softmax 估计共模噪声并在减法中消除，保留真正的语义差异。
+            <strong>Differential amplifier intuition:</strong> Standard softmax constrains all attention weights to be non-negative and sum to 1, forcing models to dump excess probability mass onto irrelevant context or the <code>&lt;BOS&gt;</code> token. Subtracting a second softmax map estimates and cancels shared common-mode noise.
           </li>
           <li>
             <span class="step-num">2</span>
-            <strong>允许负权重与消除注意力汇点（Attention Sink）：</strong>相减后权重行和恒为 <code>1 &minus; &lambda;</code> 且允许出现微小负值。模型无需再把无处安放的概率堆砌到句首 Token 上，从根源上大幅压低 Attention Logits 与 Hidden States 的极端离群值（Outliers）。
+            <strong>Negative weights and attention sinks:</strong> After subtraction, each row sums to <code>1 &minus; &lambda;</code> and allows small negative values. Because excess probability mass no longer needs to accumulate at <code>&lt;BOS&gt;</code>, extreme outliers in attention logits and hidden states are sharply reduced.
           </li>
           <li>
             <span class="step-num">3</span>
-            <strong>为什么必须引入 Head-wise GroupNorm？</strong>由于差分矩阵稀疏度高、不同注意力头输出统计量方差差异极大，直接拼接会导致梯度不均衡。对每个头独立执行 RMSNorm（文中称 <code>GroupNorm</code>）可在不破坏头间独立性的前提下稳定优化——在原论文 Table 6 与本文受控复现中，去掉 GroupNorm 均导致显著性能崩塌。
+            <strong>Role of head-wise GroupNorm:</strong> Differential attention outputs are sparser and exhibit wider variance disparities across heads. Applying independent RMSNorm per head (referred to as <code>GroupNorm</code> in the paper) stabilizes optimization; removing it causes substantial degradation in both Table 6 and our controlled ablation.
           </li>
         </ul>
       </div>
@@ -266,10 +266,10 @@
       <!-- 3.2 Interactive Lab 2: Layer Depth & Appendix G Gradient Flow -->
       <div class="card">
         <h3 style="margin:0 0 0.5rem; font-family:var(--font-serif); font-size:1.3rem;">
-          3.2 交互实验台 02：层深度 <i>l</i>、&lambda;<sub>init</sub>(<i>l</i>) 调度与附录 G 梯度流对齐
+          3.2 Interactive Lab 02: Layer Depth <i>l</i>, &lambda;<sub>init</sub>(<i>l</i>) Schedule, and Appendix G Gradient Flow
         </h3>
         <p style="margin:0 0 1.1rem; font-size:0.9rem; color:var(--ink-secondary);">
-          为什么多头输出在经过 <code>GroupNorm</code> 后还要乘以固定常数 <code>(1 &minus; &lambda;<sub>init</sub>)</code>？拖动层号滑块 <strong><i>l</i> &isin; [1, 28]</strong>，实时观察深层网络中若缺少该缩放因子会导致多大的梯度失衡。
+          Why multiply each normalized head output by the fixed scalar <code>(1 &minus; &lambda;<sub>init</sub>)</code>? Move the layer slider <strong><i>l</i> &isin; [1, 28]</strong> to inspect the Jacobian amplification that would occur in deep layers without this rescaling factor.
         </p>
 
         <div class="two-col">
@@ -277,7 +277,7 @@
             <div class="lab-controls" style="grid-template-columns:1fr; margin-bottom:1rem;">
               <div class="control-group">
                 <label for="layerSlider">
-                  <span>当前选择的 Transformer 层深度 <i>l</i></span>
+                  <span>Transformer Layer Depth <i>l</i></span>
                   <span class="control-val" id="layerVal">Layer l = 12</span>
                 </label>
                 <input id="layerSlider" type="range" min="1" max="28" step="1" value="12" />
@@ -286,36 +286,36 @@
 
             <div class="sandbox-metrics" style="grid-template-columns:1fr 1fr; margin-bottom:1rem;">
               <div class="metric-box">
-                <div class="m-title">初始差分系数 &lambda;<sub>init</sub>(<i>l</i>)</div>
+                <div class="m-title">Initial &lambda;<sub>init</sub>(<i>l</i>)</div>
                 <div class="m-num" id="gLambdaInit" style="color:var(--primary);">0.778</div>
               </div>
               <div class="metric-box">
-                <div class="m-title">梯度对齐因子 1 &minus; &lambda;<sub>init</sub></div>
+                <div class="m-title">Alignment Factor 1 &minus; &lambda;<sub>init</sub></div>
                 <div class="m-num" id="gScaleFactor" style="color:var(--amber);">0.222</div>
               </div>
               <div class="metric-box">
-                <div class="m-title">移除缩放后 Jacobian 放大倍数</div>
+                <div class="m-title">Jacobian Gain w/o Scaling</div>
                 <div class="m-num" id="gGradAmp" style="color:var(--danger);">4.50×</div>
               </div>
               <div class="metric-box">
-                <div class="m-title">对齐后与标准 Transformer 梯度比</div>
+                <div class="m-title">Gradient Ratio vs. Standard</div>
                 <div class="m-num" style="color:var(--success);">~1.00×</div>
               </div>
             </div>
 
             <details class="derivation">
-              <summary>展开完整数学推导（对应原论文 Appendix G, Eq. 6–9）</summary>
+              <summary>Show mathematical derivation (Appendix G, Eq. 6–9)</summary>
               <div class="deriv-body">
-                <p>设初始化时单头差分注意力输出为 <i>x</i> = (<i>A</i><sub>1</sub> &minus; &lambda;<sub>init</sub><i>A</i><sub>2</sub>)<i>V</i>。由于 <i>A</i><sub>1</sub>、<i>A</i><sub>2</sub> 行和为 1 且与 <i>V</i> 独立，其幅值尺度满足：</p>
-                <p style="text-align:center; font-family:var(--font-serif);">||<i>x</i>||<sub>2</sub> / &radic;(2<i>d</i>) = &Theta;(1 &minus; &lambda;<sub>init</sub>)</p>
-                <p>若仅做 <code>RMSNorm(x)</code> 而不乘以 <code>(1 &minus; &lambda;<sub>init</sub>)</code>，由于归一化除去了分母中的 &Theta;(1 &minus; &lambda;<sub>init</sub>)，反向传播经过 RMSNorm 的 Jacobian 会被反向放大 <strong>1 / (1 &minus; &lambda;<sub>init</sub>)</strong> 倍（在第 28 层高达 <strong>5.0×</strong>），导致深层注意力权重与标准 Transformer 的最优学习率完全错配。</p>
-                <p style="margin-bottom:0;">显式乘以 <code>&gamma; = 1 &minus; &lambda;<sub>init</sub></code> 后，前向范数恢复至 &Theta;(1 &minus; &lambda;<sub>init</sub>) 且反向梯度尺度精准回归 &Theta;(1)，使得 DIFF Transformer 可以直接沿用标准 LLaMA 系列的超参数与学习率调度。</p>
+                <p>At initialization, let a single differential head output be <i>x</i> = (<i>A</i><sub>1</sub> &minus; &lambda;<sub>init</sub><i>A</i><sub>2</sub>)<i>V</i>. Since rows of <i>A</i><sub>1</sub> and <i>A</i><sub>2</sub> sum to 1 and are independent of <i>V</i>, the output magnitude scales as:</p>
+                <p style="text-align:center; font-family:var(--font-math);">||<i>x</i>||<sub>2</sub> / &radic;(2<i>d</i>) = &Theta;(1 &minus; &lambda;<sub>init</sub>)</p>
+                <p>Applying <code>RMSNorm(x)</code> without the multiplier <code>(1 &minus; &lambda;<sub>init</sub>)</code> divides out that scale, amplifying the backward Jacobian by <strong>1 / (1 &minus; &lambda;<sub>init</sub>)</strong> (up to <strong>5.0×</strong> at layer 28) and causing learning-rate mismatch relative to a standard Transformer.</p>
+                <p style="margin-bottom:0;">Multiplying by <code>&gamma; = 1 &minus; &lambda;<sub>init</sub></code> restores the forward norm to &Theta;(1 &minus; &lambda;<sub>init</sub>) and keeps backward gradients at &Theta;(1), allowing direct reuse of standard LLaMA-style hyperparameters.</p>
               </div>
             </details>
           </div>
 
           <div class="canvas-panel">
-            <canvas id="layerCanvas" width="480" height="330" aria-label="层深度与梯度缩放因子曲线图"></canvas>
+            <canvas id="layerCanvas" width="480" height="330" aria-label="Layer depth schedule and gradient scaling plot"></canvas>
           </div>
         </div>
       </div>
@@ -323,43 +323,43 @@
       <!-- 3.3 Interactive Lab 3: Parameter Match & FlashDiffAttn Kernel Switcher -->
       <div class="card">
         <h3 style="margin:0 0 0.5rem; font-family:var(--font-serif); font-size:1.3rem;">
-          3.3 交互实验台 03：参数严格对齐验证与 FlashDiffAttn 算子切换
+          3.3 Interactive Lab 03: Parameter Match &amp; FlashDiffAttn Kernel Options
         </h3>
         <p style="margin:0 0 0.9rem; font-size:0.9rem; color:var(--ink-secondary);">
-          点击下方三种实现方案，查看张量排布、参数量核算与 GPU 显存访问策略差异（数据对照原论文 Table 7, H100 80GB 实测）。
+          Select an implementation option below to compare tensor layouts, parameter counts, and kernel call patterns (H100 80GB throughput figures from Table 7 of the paper).
         </p>
 
         <div class="tensor-grid" id="kernelGrid">
           <div class="tensor-card" data-kernel="std" tabindex="0" role="button">
             <h4>Standard MHA (FlashAttention-2)</h4>
             <div class="tensor-meta">Q,K,V: [B, h, N, d] · Params = 4d<sub>model</sub><sup>2</sup></div>
-            <p class="tensor-desc">单次融合 FlashAttention-2 内核调用。作为吞吐量 1.00× 基准，无差分去噪机制。</p>
+            <p class="tensor-desc">Single fused FlashAttention-2 call. Serves as the 1.00× throughput baseline without differential noise cancellation.</p>
           </div>
           <div class="tensor-card selected" data-kernel="diff1" tabindex="0" role="button">
-            <h4>FlashDiffAttn_1（异维算子 / 定制内核）</h4>
+            <h4>FlashDiffAttn_1 (Asymmetric QK/V)</h4>
             <div class="tensor-meta">Q<sub>1,2</sub>,K<sub>1,2</sub>: [B, h/2, N, d] · V: [B, h/2, N, 2d]</div>
-            <p class="tensor-desc">适用于支持 Q/K 与 V 不同维度的算子（如 <code>xformers</code> 或作者基于 FlashAttention-2 修改的 <code>aka.ms/flash-diff</code>），仅需调用 2 次 <code>flash_attn</code> 且无需拆分 <i>V</i>。</p>
+            <p class="tensor-desc">For libraries supporting different Q/K and V head dimensions (e.g., <code>xformers</code> or <code>aka.ms/flash-diff</code>): 2 <code>flash_attn</code> calls without splitting <i>V</i>.</p>
           </div>
           <div class="tensor-card" data-kernel="diff2" tabindex="0" role="button">
-            <h4>FlashDiffAttn_2（官方标准 FlashAttn-2）</h4>
-            <div class="tensor-meta">拆分 V &rarr; [V<sub>1</sub>, V<sub>2</sub>] · 4&times; flash_attn + Concat</div>
-            <p class="tensor-desc">适用于不支持 Q/K 与 V 维度不同的官方 <code>flash-attention</code> 包，将 <i>V</i> 拆分为两半后执行 4 次标准调用并拼接相减，零自定义内核即可部署。</p>
+            <h4>FlashDiffAttn_2 (Standard FlashAttn-2)</h4>
+            <div class="tensor-meta">Split V &rarr; [V<sub>1</sub>, V<sub>2</sub>] · 4&times; flash_attn + Concat</div>
+            <p class="tensor-desc">For official <code>flash-attention</code> packages requiring equal Q/K/V dimensions: splits <i>V</i> into halves and runs 4 calls followed by concatenation and subtraction.</p>
           </div>
         </div>
 
         <div class="insight-callout" id="kernelDetail">
-          <strong>当前选中 — FlashDiffAttn_1（原论文 Appendix A 实测方案）：</strong>参数量严格等于标准 MHA（<i>W<sup>Q</sup></i>, <i>W<sup>K</sup></i>, <i>W<sup>V</sup></i>, <i>W<sup>O</sup></i> 均为 <i>d</i><sub>model</sub><sup>2</sup>），基于作者开源的 <code>customized-flash-attention</code>（<code>aka.ms/flash-diff</code>）执行 2 次不拆 <i>V</i> 的内核调用，在 13B-2K 规模下训练吞吐仅降 <strong>6%</strong>、预填充仅降 <strong>5%</strong>。
+          <strong>Selected — FlashDiffAttn_1 (Paper Appendix A Benchmark):</strong> Total projection parameters match standard MHA (<i>W<sup>Q</sup></i>, <i>W<sup>K</sup></i>, <i>W<sup>V</sup></i>, <i>W<sup>O</sup></i> are each <i>d</i><sub>model</sub><sup>2</sup>). Using the paper's <code>customized-flash-attention</code> (<code>aka.ms/flash-diff</code>) with 2 calls and unsplit <i>V</i>, 13B-2K throughput drops by only <strong>6%</strong> in training and <strong>5%</strong> in prefill.
         </div>
 
         <div class="table-wrap">
           <table class="acad-table">
             <thead>
               <tr>
-                <th>模型规格与序列长度（H100 80GB，论文 Table 7）</th>
-                <th>模式</th>
+                <th>Model Size &amp; Context (H100 80GB, Table 7)</th>
+                <th>Mode</th>
                 <th>Transformer (tok/s)</th>
                 <th>DIFF (FlashDiffAttn_1)</th>
-                <th>相对吞吐变化</th>
+                <th>Relative Change</th>
               </tr>
             </thead>
             <tbody>
@@ -396,25 +396,25 @@
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Empirical Reproduction &amp; Extended Ablation</span>
-        <h2 class="section-title">受控复现实验与扩展消融分析</h2>
+        <h2 class="section-title">Controlled Reproduction and Extended Ablations</h2>
         <p class="section-desc">
-          在严格参数对齐（~792K）的 4 层 RoPE + SwiGLU 解码器架构上，围绕 <strong>Zoology-style Noisy-MQAR</strong>（含高噪背景的多键值关联检索）开展受控对比实验，并补充验证原论文未单独报告的两项关键组件消融。
+          On five parameter-matched (~792K) 4-layer RoPE + SwiGLU decoder models, we evaluate <strong>Zoology-style Noisy-MQAR</strong> (multi-query associative recall under heavy background noise) and add two fine-grained ablations not reported separately in the paper.
         </p>
       </div>
 
-      <div class="tab-bar" role="tablist" aria-label="复现实验结果切换">
-        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-group="repro" data-tab="repro-ablation">1. 五组消融与多针压力测试</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-heatmap">2. 长上下文位置热力图</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-outliers">3. 激活离群值与 INT4 量化</button>
+      <div class="tab-bar" role="tablist" aria-label="Reproduction result tabs">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-group="repro" data-tab="repro-ablation">1. Five-Variant Ablation</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-heatmap">2. Length &times; Depth Heatmap</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="repro" data-tab="repro-outliers">3. Outliers &amp; INT4 Quantization</button>
       </div>
 
-      <!-- Tab 1: Ablation Curves + Multi-Needle -->
+      <!-- Tab 1: Ablation Curves -->
       <div class="tab-panel active" data-panel-group="repro" id="repro-ablation">
         <div class="card">
           <div class="figure-frame">
-            <img src="assets/exp_ablation_curves.png" alt="五组消融训练曲线对比图" />
+            <img src="assets/exp_ablation_curves.png" alt="Validation accuracy and training loss convergence curves across five parameter-matched model variants" />
             <div class="figure-caption">
-              <strong>图 2（受控复现）：</strong>(a) L=128, K=10 Noisy-MQAR 验证集准确率收敛轨迹；(b) 五组参数对齐模型（~792K）的训练交叉熵损失收敛对比。
+              <strong>Figure 2 (Reproduction):</strong> (a) Validation associative recall accuracy on Noisy-MQAR (L=128, K=10); (b) training cross-entropy loss convergence across five parameter-matched (~792K) models.
             </div>
           </div>
 
@@ -422,11 +422,11 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>模型变体（4L, d<sub>model</sub>=128, 1200 steps）</th>
-                  <th>参数量</th>
-                  <th>验证准确率 (L=128, K=10) ↑</th>
-                  <th>最终训练 Loss ↓</th>
-                  <th>实验定位</th>
+                  <th>Model Variant (4L, d<sub>model</sub>=128, 1200 steps)</th>
+                  <th>Params</th>
+                  <th>Val Accuracy (L=128, K=10) ↑</th>
+                  <th>Final Loss ↓</th>
+                  <th>Role / Finding</th>
                 </tr>
               </thead>
               <tbody>
@@ -435,45 +435,45 @@
                   <td>791,680</td>
                   <td>10.9%</td>
                   <td>2.464</td>
-                  <td>标准参数对齐基线</td>
+                  <td>Parameter-matched baseline</td>
                 </tr>
                 <tr class="row-highlight">
                   <td>DIFF Transformer (Full, Eq. 1–3)</td>
                   <td>792,448</td>
                   <td class="tag-good">29.8% (+18.9% / 2.73×)</td>
                   <td class="tag-good">1.341</td>
-                  <td>完整差分架构（最优）</td>
+                  <td>Best accuracy and lowest loss</td>
                 </tr>
                 <tr>
                   <td>DIFF w/o Head-wise GroupNorm</td>
                   <td>792,192</td>
                   <td class="tag-bad">17.6% (&minus;12.2%)</td>
                   <td class="tag-bad">2.540</td>
-                  <td>复现 Table 6 关键消融</td>
+                  <td>Reproduces Table 6 degradation</td>
                 </tr>
                 <tr>
                   <td>DIFF w/o (1 &minus; &lambda;<sub>init</sub>) Scaling [Ext.]</td>
                   <td>792,448</td>
                   <td>29.0% (&minus;0.8%)</td>
                   <td>1.336</td>
-                  <td><strong>扩展消融</strong>：检验 Appendix G</td>
+                  <td><strong>Extended:</strong> tests Appendix G</td>
                 </tr>
                 <tr>
                   <td>DIFF Direct Scalar &lambda; (w/o Eq. 2) [Ext.]</td>
                   <td>791,940</td>
                   <td>29.7% (&minus;0.1%)</td>
                   <td>1.356</td>
-                  <td><strong>扩展消融</strong>：检验指数重参数化</td>
+                  <td><strong>Extended:</strong> tests Eq. (2) form</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="insight-callout">
-            <strong>消融结果分析：</strong>
-            (1) 在 K=6 到 K=16 的多针检索压力测试中，DIFF 持续领先标准基线（K=6 时 <strong>41.2% vs 10.5%</strong>，接近 4×；K=16 时仍达 <strong>18.0% vs 8.1%</strong>）。
-            (2) 去掉 <code>GroupNorm</code> 后，训练 Loss 劣于标准基线（2.540 vs 2.464），与原论文 Table 6（3.122 vs 3.087）趋势一致。
-            (3) 在 4 层浅网络中去掉 <code>(1&minus;&lambda;<sub>init</sub>)</code> 或改用标量 &lambda; 的退化幅度较温和（&minus;0.8% / &minus;0.1%），因为 4 层时 &lambda;<sub>init</sub> 最大仅 0.56、梯度放大约 2.3×；这也说明原论文 Appendix G 的梯度对齐机制主要面向深层（24–40 层，放大可达 5×）大规模模型预训练。
+            <strong>Ablation analysis:</strong>
+            (1) Across multi-needle stress tests from K=6 to K=16, DIFF outperforms the standard baseline at every density (<strong>41.2% vs. 10.5%</strong> at K=6; <strong>18.0% vs. 8.1%</strong> at K=16).
+            (2) Removing <code>GroupNorm</code> pushes training loss worse than the standard baseline (2.540 vs. 2.464), matching the trend of Table 6 (3.122 vs. 3.087).
+            (3) In a 4-layer model, dropping <code>(1&minus;&lambda;<sub>init</sub>)</code> or replacing Eq. (2) with a direct scalar &lambda; causes only mild drops (&minus;0.8% / &minus;0.1%) because &lambda;<sub>init</sub> reaches at most 0.56 (~2.3× Jacobian gain), confirming that Appendix G alignment primarily matters at 24–40 layer scale (~5× gain).
           </div>
         </div>
       </div>
@@ -482,14 +482,14 @@
       <div class="tab-panel" data-panel-group="repro" id="repro-heatmap">
         <div class="card">
           <div class="figure-frame">
-            <img src="assets/exp_needle_heatmap.png" alt="Standard 与 DIFF Transformer 在不同上下文长度与插入深度的单针检索热力图" />
+            <img src="assets/exp_needle_heatmap.png" alt="Length by depth single-needle retrieval heatmaps and multi-needle capacity scaling comparing Standard and DIFF Transformer" />
             <div class="figure-caption">
-              <strong>图 3（受控复现）：</strong>(a)(b) 上下文长度 L&isin;{64, 96, 128, 192}（含超出训练长度 128 的 L=192 外推）与目标深度 10%–90% 的单针检索热力图；(c) 不同嵌入针数 K&isin;{6,8,10,12,16} 的多针检索容量扩展对比。
+              <strong>Figure 3 (Reproduction):</strong> (a, b) Zero-shot retrieval accuracy across sequence lengths L&isin;{64, 96, 128, 192} (L=192 extrapolates beyond training length 128) and depths 10%–90%; (c) multi-needle capacity scaling for K&isin;{6, 8, 10, 12, 16}.
             </div>
           </div>
 
           <div class="insight-callout">
-            <strong>深度退化现象观察：</strong>标准 Transformer 在 90% 深位置出现明显崩塌（L=64/96/128 时分别跌至 <strong>0.9% / 1.7% / 3.3%</strong>），而 DIFF Transformer 在所有深度保持均衡检索能力（对应位置达 <strong>10.6% / 12.7% / 13.1%</strong>），且在长度外推至 L=192 的中间位置（50% 深度）达到 <strong>15.2% vs 6.9%</strong>。
+            <strong>Depth degradation behavior:</strong> Standard Transformer collapses near the 90% depth position (<strong>0.9% / 1.7% / 3.3%</strong> at L=64/96/128), whereas DIFF maintains balanced accuracy across all depths (<strong>10.6% / 12.7% / 13.1%</strong>) and achieves <strong>15.2% vs. 6.9%</strong> at 50% depth when extrapolating to L=192.
           </div>
         </div>
       </div>
@@ -498,9 +498,9 @@
       <div class="tab-panel" data-panel-group="repro" id="repro-outliers">
         <div class="card">
           <div class="figure-frame">
-            <img src="assets/exp_outliers_quant.png" alt="Standard 与 DIFF Transformer 的激活离群值对比及 INT8/INT6/INT4 量化稳健性曲线" />
+            <img src="assets/exp_outliers_quant.png" alt="Attention logit outlier statistics and dynamic absmax quantization robustness curves comparing Standard and DIFF Transformer" />
             <div class="figure-caption">
-              <strong>图 4（受控复现）：</strong>(a) Attention Logits 的 Top-1/10/100 与中位数极端激活值统计；(b) 复现原论文 Fig. 8 设定的 Attention Logits 动态 Absmax 量化（FP32 &rarr; INT8 &rarr; INT6 &rarr; INT4）准确率稳健性对比。
+              <strong>Figure 4 (Reproduction):</strong> (a) Top-1/10/100 and median absolute attention logits; (b) retrieval accuracy under dynamic absmax quantization of attention logits (FP32 &rarr; INT8 &rarr; INT6 &rarr; INT4), following Fig. 8 of the paper.
             </div>
           </div>
 
@@ -508,15 +508,15 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>激活统计指标（Noisy-MQAR 受控复现）</th>
+                  <th>Activation Metric (Noisy-MQAR Reproduction)</th>
                   <th>Standard Transformer</th>
                   <th>DIFF Transformer</th>
-                  <th>离群值压制倍数</th>
+                  <th>Reduction / Retention</th>
                 </tr>
               </thead>
               <tbody>
                 <tr class="row-highlight">
-                  <td>Attention Logits — Top-1 极值 ↓</td>
+                  <td>Attention Logits — Top-1 Extreme ↓</td>
                   <td>128.10</td>
                   <td class="tag-good">45.06</td>
                   <td class="tag-good">2.84× ↓</td>
@@ -528,16 +528,16 @@
                   <td>2.66× / 2.43× ↓</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td>Hidden States — Top-1 极值 ↓</td>
+                  <td>Hidden States — Top-1 Extreme ↓</td>
                   <td>17.80</td>
                   <td class="tag-good">10.46</td>
                   <td class="tag-good">1.70× ↓</td>
                 </tr>
                 <tr>
-                  <td>INT4 Attention Logits 量化准确率（对比 FP32）↑</td>
+                  <td>INT4 Attention Logits Quantized Accuracy (vs. FP32) ↑</td>
                   <td>10.95% (FP32: 11.05%)</td>
                   <td class="tag-good">29.49% (FP32: 29.97%)</td>
-                  <td>仅衰减 0.48%</td>
+                  <td>&minus;0.48% drop</td>
                 </tr>
               </tbody>
             </table>
@@ -552,17 +552,17 @@
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Official Paper Results (3B – 13B Scale)</span>
-        <h2 class="section-title">原论文大规模官方基准结果交互总览</h2>
+        <h2 class="section-title">Summary of Official Benchmarks</h2>
         <p class="section-desc">
-          以下数据全部严格核对自原论文 <code>arXiv:2410.05258v2</code>（ICLR 2025），按五大核心评测维度交互整理，方便与上方小规模本地复现结果互为印证。
+          Key results verified directly from <code>arXiv:2410.05258v2</code> (ICLR 2025), organized by evaluation dimension for side-by-side comparison with the small-scale controlled reproduction above.
         </p>
       </div>
 
-      <div class="tab-bar" role="tablist" aria-label="官方基准维度切换">
-        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-group="bench" data-tab="bench-lm">语言建模 &amp; Scaling</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-long">64K 检索 &amp; 注意力 SNR</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-icl">ICL / 幻觉 / 量化</button>
-        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-math">v2 数学推理 (o1-style)</button>
+      <div class="tab-bar" role="tablist" aria-label="Official benchmark dimension tabs">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-group="bench" data-tab="bench-lm">Language Modeling &amp; Scaling</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-long">64K Retrieval &amp; SNR</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-icl">ICL / Hallucination / Quant</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-group="bench" data-tab="bench-math">v2 Math Reasoning</button>
       </div>
 
       <!-- Bench 1: LM & Scaling -->
@@ -572,7 +572,7 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>3B 预训练模型对比（Table 1 &amp; Table 8）</th>
+                  <th>3B Pre-Trained Models (Table 1 &amp; Table 8)</th>
                   <th>ARC-C</th>
                   <th>ARC-E</th>
                   <th>BoolQ</th>
@@ -618,15 +618,15 @@
                   <td class="tag-good">60.6 (+3.1)</td>
                 </tr>
                 <tr>
-                  <td>Transformer-3B vs DIFF-3B (350B 公平对照, Table 8)</td>
-                  <td colspan="7" style="text-align:center;">完全相同数据与超参下全面胜出：0-shot <strong>56.2 vs 55.4</strong> · 5-shot <strong>58.0 vs 56.4</strong></td>
+                  <td>Transformer-3B vs. DIFF-3B (350B matched, Table 8)</td>
+                  <td colspan="7" style="text-align:center;">Identical data and hyperparameters: 0-shot <strong>56.2 vs. 55.4</strong> · 5-shot <strong>58.0 vs. 56.4</strong></td>
                   <td class="tag-good">+0.8 / +1.6</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p style="font-size:0.85rem; color:var(--ink-secondary); margin:0.9rem 0 0;">
-            <strong>Scaling Law 结论（Fig. 3）：</strong>6.8B DIFF 即可匹敌 11B 标准 Transformer 的验证损失（仅需 <strong>62.2%</strong> 参数）；在 160B tokens 上训练的 DIFF 损失匹敌 251B tokens 的标准 Transformer（仅需 <strong>63.7%</strong> 训练量）。
+            <strong>Scaling Law (Fig. 3):</strong> A 6.8B DIFF model matches the validation loss of an 11B standard Transformer (<strong>62.2%</strong> parameters); trained for 160B tokens, DIFF matches a standard Transformer trained for 251B tokens (<strong>63.7%</strong> compute).
           </p>
         </div>
       </div>
@@ -638,39 +638,39 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>关键信息检索与注意力分配（Table 2, Table 3, Fig. 5）</th>
+                  <th>Key Information Retrieval &amp; Attention Allocation (Table 2, 3, Fig. 5)</th>
                   <th>Standard Transformer</th>
                   <th>DIFF Transformer</th>
-                  <th>相对变化</th>
+                  <th>Relative Change</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>4K 多针检索（<i>N</i>=6, <i>R</i>=2, Table 2）</td>
+                  <td>4K Multi-Needle Retrieval (<i>N</i>=6, <i>R</i>=2, Table 2)</td>
                   <td>0.55</td>
                   <td class="tag-good">0.85</td>
                   <td class="tag-good">+30%</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td>64K 长上下文平均准确率（<i>N</i>=8, <i>R</i>=1, Fig. 5）</td>
+                  <td>64K Context Average Accuracy (<i>N</i>=8, <i>R</i>=1, Fig. 5)</td>
                   <td>0.52</td>
                   <td class="tag-good">0.86</td>
                   <td class="tag-good">+34%</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td>64K 25% 深度检索峰值对比（Fig. 5）</td>
+                  <td>64K Peak Gain at 25% Depth (Fig. 5)</td>
                   <td>0.12</td>
                   <td class="tag-good">0.88</td>
                   <td class="tag-good">+76%</td>
                 </tr>
                 <tr>
-                  <td>正确答案区域注意力得分（0%–100% 深度, Table 3）↑</td>
+                  <td>Attention Score on Answer Span (0%–100% depth, Table 3) ↑</td>
                   <td>0.03 – 0.09</td>
                   <td class="tag-good">0.27 – 0.40</td>
                   <td class="tag-good">~4.5–9× ↑</td>
                 </tr>
                 <tr>
-                  <td>无关背景噪声注意力得分（0%–100% 深度, Table 3）↓</td>
+                  <td>Attention Score on Noise Context (0%–100% depth, Table 3) ↓</td>
                   <td class="tag-bad">0.49 – 0.54</td>
                   <td class="tag-good">0.01 – 0.02</td>
                   <td class="tag-good">~25–50× ↓</td>
@@ -688,42 +688,42 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>鲁棒性、幻觉抑制与量化评测（Fig. 6–8, Table 4–5）</th>
+                  <th>Robustness, Faithfulness &amp; Quantization (Fig. 6–8, Table 4–5)</th>
                   <th>Standard Transformer</th>
                   <th>DIFF Transformer</th>
-                  <th>收益说明</th>
+                  <th>Key Takeaway</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Many-Shot ICL 分类精度增益（TREC / TREC-fine / Banking-77 / Clinic-150）</td>
+                  <td>Many-Shot ICL Gain (TREC / TREC-fine / Banking-77 / Clinic-150)</td>
                   <td>Baseline</td>
                   <td class="tag-good">+18.0% / +21.6% / +10.4% / +5.2%</td>
-                  <td>显著抗长提示干扰</td>
+                  <td>Higher accuracy with long prompts</td>
                 </tr>
                 <tr>
-                  <td>TREC 示例排列敏感度波动（Random / Alternating, Fig. 7）↓</td>
+                  <td>TREC Permutation Sensitivity Gap (Random / Alternating, Fig. 7) ↓</td>
                   <td class="tag-bad">19.0% / 56.7%</td>
                   <td class="tag-good">4.0% / 13.4%</td>
-                  <td>波动降幅 &gt; 75%</td>
+                  <td>&gt;75% variance reduction</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td>文本摘要事实忠实度（GPT-4o 评测：XSum / CNN-DM / MultiNews, Table 4）↑</td>
+                  <td>Summarization Faithfulness (GPT-4o: XSum / CNN-DM / MultiNews, Table 4) ↑</td>
                   <td>0.44 / 0.32 / 0.42</td>
                   <td class="tag-good">0.53 / 0.41 / 0.61</td>
-                  <td>幻觉显著减少</td>
+                  <td>Lower hallucination rate</td>
                 </tr>
                 <tr>
-                  <td>文档问答忠实度（Qasper / HotpotQA / 2WikiMQA, Table 4）↑</td>
+                  <td>Document QA Faithfulness (Qasper / HotpotQA / 2WikiMQA, Table 4) ↑</td>
                   <td>0.28 / 0.36 / 0.29</td>
                   <td class="tag-good">0.39 / 0.46 / 0.36</td>
-                  <td>更专注证据句</td>
+                  <td>Sharper focus on evidence</td>
                 </tr>
                 <tr class="row-highlight">
-                  <td>Top-1 激活离群值（Attention Logits / Hidden States, Table 5）↓</td>
+                  <td>Top-1 Activation Outliers (Attn Logits / Hidden States, Table 5) ↓</td>
                   <td>318.0 / 3608.6</td>
                   <td class="tag-good">38.8 / 1688.2</td>
-                  <td>Logits 降 8.2×；4-bit ≈ 6-bit Std</td>
+                  <td>Logits 8.2× lower; 4-bit ≈ 6-bit Std</td>
                 </tr>
               </tbody>
             </table>
@@ -738,30 +738,30 @@
             <table class="acad-table">
               <thead>
                 <tr>
-                  <th>v2 新增：o1 风格长链数学推理（Appendix C, Fig. 10）</th>
+                  <th>v2 Addition: Long Chain-of-Thought Math Reasoning (Appendix C, Fig. 10)</th>
                   <th>Standard Transformer</th>
                   <th>DIFF Transformer</th>
-                  <th>改进幅度</th>
+                  <th>Difference</th>
                 </tr>
               </thead>
               <tbody>
                 <tr class="row-highlight">
-                  <td>8 项数学推理基准综合平均准确率 ↑</td>
+                  <td>Average Accuracy Across 8 Math Benchmarks ↑</td>
                   <td>43.3%</td>
                   <td class="tag-good">50.8%</td>
                   <td class="tag-good">+7.5%</td>
                 </tr>
                 <tr>
-                  <td>平均思维链输出长度（Tokens）↓</td>
+                  <td>Mean Reasoning Chain Length (Tokens) ↓</td>
                   <td>6,913</td>
                   <td class="tag-good">6,144</td>
-                  <td class="tag-good">&minus;11.1%（更精炼准确）</td>
+                  <td class="tag-good">&minus;11.1% shorter</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p style="font-size:0.85rem; color:var(--ink-secondary); margin:0.9rem 0 0;">
-            <strong>洞察：</strong>在长思维链推理（Long CoT）中，上下文噪声会随推理步数累积。差分注意力抑制了冗余中间步骤的干扰，使模型以更短的推理链取得了高出 7.5% 的解题正确率。
+            <strong>Takeaway:</strong> In long chain-of-thought reasoning, intermediate noise accumulates over thousands of tokens. Suppressing irrelevant context yields +7.5% higher accuracy with more concise reasoning traces.
           </p>
         </div>
       </div>
@@ -773,7 +773,7 @@
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Reference</span>
-        <h2 class="section-title">BibTeX 引用</h2>
+        <h2 class="section-title">BibTeX</h2>
       </div>
 
       <div class="bib-box">
